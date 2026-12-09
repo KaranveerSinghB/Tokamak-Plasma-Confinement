@@ -77,15 +77,12 @@
       border-radius: 7px;
       padding: 8px 10px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 6px;
       font-size: 0.72rem;
     }
 
-    .drop-zone.dragover {
-      background: rgba(56, 189, 248, 0.2);
-    }
+    .drop-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
 
     .drop-actions { display: flex; gap: 6px; }
     .mini-btn {
@@ -223,7 +220,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.7rem;
+      gap: 10px;
+      font-size: 0.68rem;
       color: var(--text-muted);
     }
     .poloidal-header strong { color: var(--text-main); }
@@ -1248,10 +1246,8 @@
         `<strong>Solver:</strong> ${integrator === "boris" ? "Boris Pusher" : "RK4"} (&omega;c&Delta;t=${omegaDt.toFixed(2)}) | Exact SI Units | &nabla;&middot;B = 0`;
       document.getElementById("hudTime").innerHTML = `<strong>Simulated Time:</strong> ${(simTimeSec * 1e6).toFixed(2)} &mu;s`;
     }
-
-    // ---------------------------------------------------------
+    
     // 8. Presets & UI Event Wiring
-    // ---------------------------------------------------------
     function syncLabels() {
       document.getElementById("b0Label").textContent = `${B0.toFixed(1)} T`;
       document.getElementById("twistName").textContent = mode === "mirror" ? "Mirror Ratio (Rm)" : "Safety Factor (q95)";
