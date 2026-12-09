@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Tokamak &amp; Magnetic Mirror Confinement Engine (RK4)</title>
+  <title>G-EQDSK Tokamak Equilibrium &amp; Fast-Ion Confinement Inspector</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
@@ -32,33 +32,33 @@
     }
 
     .sidebar {
-      width: 360px;
+      width: 375px;
       background: var(--bg-panel);
       border-right: 1px solid var(--border);
-      padding: 18px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       overflow-y: auto;
       flex-shrink: 0;
     }
 
-    .brand h1 { font-size: 1.02rem; font-weight: 700; letter-spacing: 0.02em; }
-    .brand p { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; }
+    .brand h1 { font-size: 1.0rem; font-weight: 700; letter-spacing: 0.02em; }
+    .brand p { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
     .preset-row {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
     }
 
     .preset-btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      padding: 6px 6px;
+      padding: 6px 4px;
       border-radius: 6px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -68,14 +68,45 @@
     .preset-btn:hover, .preset-btn.active {
       border-color: var(--accent);
       color: var(--accent);
-      background: rgba(56, 189, 248, 0.1);
+      background: rgba(56, 189, 248, 0.12);
     }
+
+    .drop-zone {
+      border: 1px dashed var(--accent);
+      background: rgba(56, 189, 248, 0.06);
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+    }
+
+    .drop-zone.dragover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .drop-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 0.69rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .control-group { display: flex; flex-direction: column; gap: 4px; }
     .control-label {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
@@ -86,9 +117,9 @@
       background: var(--bg-card);
       color: var(--text-main);
       border: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: 7px 8px;
       border-radius: 6px;
-      font-size: 0.84rem;
+      font-size: 0.79rem;
       cursor: pointer;
     }
 
@@ -97,44 +128,45 @@
     .toggle-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px 10px;
-      font-size: 0.76rem;
+      gap: 4px 10px;
+      font-size: 0.74rem;
       color: var(--text-muted);
     }
     .toggle-grid label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
     .status-banner {
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 8px;
       background: var(--bg-card);
       border-left: 4px solid var(--confined);
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
-    .status-banner .badge { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; }
-    .status-banner .meta { font-size: 0.71rem; color: var(--text-muted); }
+    .status-banner .badge { font-size: 0.77rem; font-weight: 700; letter-spacing: 0.04em; }
+    .status-banner .meta { font-size: 0.69rem; color: var(--text-muted); }
 
-    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .metric-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 7px 9px;
     }
-    .metric-card .label { font-size: 0.67rem; color: var(--text-muted); margin-bottom: 2px; }
-    .metric-card .value { font-size: 0.96rem; font-weight: 700; color: var(--text-main); }
-    .metric-card .sub { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+    .metric-card .label { font-size: 0.65rem; color: var(--text-muted); margin-bottom: 2px; }
+    .metric-card .value { font-size: 0.92rem; font-weight: 700; color: var(--text-main); }
+    .metric-card .sub { font-size: 0.63rem; color: var(--text-muted); margin-top: 2px; }
 
-    .physics-note {
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+    .pwi-card {
+      background: rgba(249, 115, 22, 0.08);
+      border: 1px solid rgba(249, 115, 22, 0.32);
       border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 0.73rem;
-      line-height: 1.44;
-      color: #cbd5e1;
+      padding: 8px 10px;
+      font-size: 0.71rem;
+      line-height: 1.42;
+      color: #fed7aa;
     }
+    .pwi-card strong { color: #fb923c; }
 
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
     .action-btn {
@@ -143,7 +175,7 @@
       color: var(--text-main);
       padding: 8px;
       border-radius: 6px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -160,28 +192,57 @@
 
     .hud-overlay {
       position: absolute;
-      top: 16px;
-      left: 16px;
-      background: rgba(17, 24, 39, 0.85);
+      top: 14px;
+      left: 14px;
+      background: rgba(17, 24, 39, 0.88);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.74rem;
+      padding: 9px 13px;
+      font-size: 0.72rem;
       backdrop-filter: blur(4px);
       pointer-events: none;
     }
-    .hud-overlay div { margin-bottom: 3px; color: var(--text-muted); }
+    .hud-overlay div { margin-bottom: 2px; color: var(--text-muted); }
     .hud-overlay strong { color: var(--text-main); }
+
+    .poloidal-inset {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px 8px 10px;
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .poloidal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+    .poloidal-header strong { color: var(--text-main); }
+    #poloidalCanvas {
+      border-radius: 6px;
+      background: #070c18;
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      display: block;
+    }
 
     .hud-controls {
       position: absolute;
-      bottom: 16px;
-      right: 16px;
-      background: rgba(17, 24, 39, 0.85);
+      bottom: 14px;
+      right: 14px;
+      background: rgba(17, 24, 39, 0.86);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.71rem;
+      padding: 7px 11px;
+      font-size: 0.69rem;
       color: var(--text-muted);
     }
   </style>
@@ -189,157 +250,536 @@
 <body>
   <aside class="sidebar">
     <div class="brand">
-      <h1>3D Plasma Confinement Engine</h1>
-      <p>4th-Order Runge-Kutta (RK4) Lorentz Trajectory Solver</p>
+      <h1>G-EQDSK &amp; Fast-Ion Confinement Inspector</h1>
+      <p>True SI Boris / RK4 Pusher &bull; EFIT Parser &bull; IAEA Wall PWI</p>
     </div>
 
     <div class="control-group">
-      <div class="control-label"><span>Physics Presets</span></div>
+      <div class="control-label"><span>Machine / Equilibrium Presets</span></div>
       <div class="preset-row">
-        <button class="preset-btn active" id="presetBanana">Banana Orbit</button>
-        <button class="preset-btn" id="presetDrift">&nabla;B Wall Drift</button>
-        <button class="preset-btn" id="presetMirror">Mirror Escape</button>
+        <button class="preset-btn active" id="presetSparc">MIT SPARC</button>
+        <button class="preset-btn" id="presetIter">ITER Q=10</button>
+        <button class="preset-btn" id="presetDrift">&nabla;B Wall Loss</button>
+        <button class="preset-btn" id="presetMirror">Mirror Trap</button>
       </div>
     </div>
 
-    <div class="control-group">
-      <label class="control-label" for="geometrySelect">Magnetic Topology</label>
-      <select id="geometrySelect">
-        <option value="tokamak">Tokamak Torus (Toroidal + Poloidal B)</option>
-        <option value="mirror">Magnetic Mirror Bottle (Converging Coils)</option>
-        <option value="uniform">Uniform Cyclotron Reference (Bz)</option>
-      </select>
+    <div class="drop-zone" id="dropZone">
+      <span id="eqSourceLabel">EFIT Grid: MIT SPARC Solov'ev</span>
+      <div class="drop-actions">
+        <button class="mini-btn" id="uploadGeqdskBtn">Load .geqdsk</button>
+        <button class="mini-btn" id="downloadGeqdskBtn">Export Sample</button>
+      </div>
+      <input type="file" id="geqdskInput" accept=".geqdsk,.gfile,.eqdsk,.txt,*" style="display:none" />
     </div>
 
-    <div class="control-group">
-      <label class="control-label" for="speciesSelect">Plasma Species</label>
-      <select id="speciesSelect">
-        <option value="deuteron">Deuterium Ion (D+, q=+1e, m=2u)</option>
-        <option value="alpha">Fusion Alpha (He-4++, q=+2e, m=4u)</option>
-        <option value="electron">Relativistic Electron (e-, q=-1e)</option>
-      </select>
+    <div class="two-col">
+      <div class="control-group">
+        <label class="control-label" for="integratorSelect">Pusher</label>
+        <select id="integratorSelect">
+          <option value="boris">Boris (Symplectic)</option>
+          <option value="rk4">Runge-Kutta 4 (RK4)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="speciesSelect">Ion Species (SI)</label>
+        <select id="speciesSelect">
+          <option value="alpha">Alpha He-4++ (3.5 MeV)</option>
+          <option value="deuteron">Fast Deuteron D+</option>
+          <option value="triton">Tritium Ion T+</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="control-group">
+        <label class="control-label" for="wallSelect">First Wall (IAEA PWI)</label>
+        <select id="wallSelect">
+          <option value="W">Tungsten (W, Z=74)</option>
+          <option value="Be">Beryllium (Be, Z=4)</option>
+          <option value="C">Graphite (C, Z=6)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="ensembleSelect">Ensemble Size</label>
+        <select id="ensembleSelect">
+          <option value="1">1 Ion (Orbit Detail)</option>
+          <option value="24">24 Ions (Wall Map)</option>
+          <option value="60">60 Ions (Loss Stats)</option>
+        </select>
+      </div>
     </div>
 
     <div class="control-group">
       <div class="control-label">
         <span>Toroidal / Axial Field (B0)</span>
-        <span id="b0Label">3.5 T</span>
+        <span id="b0Label">12.2 T</span>
       </div>
-      <input type="range" id="b0Slider" min="1.0" max="8.0" step="0.1" value="3.5" />
+      <input type="range" id="b0Slider" min="1.5" max="15.0" step="0.1" value="12.2" />
     </div>
 
     <div class="control-group">
       <div class="control-label">
-        <span id="twistName">Safety Factor (q) / Mirror Ratio</span>
-        <span id="twistLabel">q = 2.4</span>
+        <span id="twistName">Safety Factor (q95)</span>
+        <span id="twistLabel">q = 3.4</span>
       </div>
-      <input type="range" id="twistSlider" min="1.0" max="10.0" step="0.2" value="2.4" />
+      <input type="range" id="twistSlider" min="1.2" max="12.0" step="0.2" value="3.4" />
     </div>
 
     <div class="control-group">
       <div class="control-label">
         <span>Pitch Angle (&theta; = atan(v&perp;/v&parallel;))</span>
-        <span id="pitchLabel">68&deg;</span>
+        <span id="pitchLabel">66&deg;</span>
       </div>
-      <input type="range" id="pitchSlider" min="10" max="88" step="1" value="68" />
+      <input type="range" id="pitchSlider" min="10" max="88" step="1" value="66" />
+    </div>
+
+    <div class="two-col">
+      <div class="control-group">
+        <div class="control-label">
+          <span>Energy</span>
+          <span id="energyLabel">3500 keV</span>
+        </div>
+        <input type="range" id="energySlider" min="20" max="3500" step="10" value="3500" />
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>Radial Er</span>
+          <span id="erLabel">0 kV/m</span>
+        </div>
+        <input type="range" id="erSlider" min="-60" max="60" step="5" value="0" />
+      </div>
     </div>
 
     <div class="control-group">
       <div class="control-label">
-        <span>Particle Kinetic Energy</span>
-        <span id="energyLabel">50 keV</span>
+        <span>Timestep (&omega;c &Delta;t — test Boris vs RK4 drift)</span>
+        <span id="dtLabel">0.20 rad</span>
       </div>
-      <input type="range" id="energySlider" min="10" max="200" step="5" value="50" />
+      <input type="range" id="dtSlider" min="0.05" max="0.85" step="0.05" value="0.20" />
     </div>
 
     <div class="toggle-grid">
       <label><input type="checkbox" id="toggleVessel" checked /> First Wall Mesh</label>
-      <label><input type="checkbox" id="toggleCoils" checked /> Field Coils / Lines</label>
-      <label><input type="checkbox" id="toggleGuiding" checked /> Guiding Center</label>
-      <label><input type="checkbox" id="toggleMulti" /> 12-Ion Ensemble</label>
+      <label><input type="checkbox" id="toggleCoils" checked /> D-Shaped TF Coils</label>
+      <label><input type="checkbox" id="toggleLcfs" checked /> LCFS Separatrix</label>
+      <label><input type="checkbox" id="togglePause" /> Pause Integrator</label>
     </div>
 
     <div class="status-banner" id="statusBanner">
       <span class="badge" id="statusBadge">CONFINED — TRAPPED BANANA ORBIT</span>
-      <span class="meta" id="statusMeta">RK4 Steps: 0 | Wall Strikes: 0</span>
+      <span class="meta" id="statusMeta">Steps: 0 | Confined: 1/1 (100%)</span>
     </div>
 
     <div class="metrics-grid">
       <div class="metric-card">
-        <div class="label">Larmor Radius (rL)</div>
+        <div class="label">SI Larmor Radius (rL)</div>
         <div class="value" id="metricLarmor">--</div>
-        <div class="sub" id="metricGyro">Gyrofreq: --</div>
+        <div class="sub" id="metricGyro">f_c: --</div>
       </div>
       <div class="metric-card">
-        <div class="label">RK4 Energy Drift</div>
-        <div class="value" id="metricEnergyErr">0.000%</div>
-        <div class="sub">Symplectic check</div>
+        <div class="label">Kinetic Energy Drift</div>
+        <div class="value" id="metricEnergyErr">0.0000%</div>
+        <div class="sub" id="metricPusherSub">Boris volume-preserving</div>
       </div>
       <div class="metric-card">
-        <div class="label" id="metricThirdLabel">Toroidal Bounce</div>
-        <div class="value" id="metricThirdVal">Active</div>
-        <div class="sub" id="metricThirdSub">1/R mirror trap</div>
+        <div class="label">E&times;B Drift Speed</div>
+        <div class="value" id="metricExB">0.0 km/s</div>
+        <div class="sub" id="metricLossSub">Poloidal rotation</div>
       </div>
       <div class="metric-card">
-        <div class="label">Wall Heat Strikes</div>
-        <div class="value" id="metricStrikes">0</div>
-        <div class="sub">First-wall impacts</div>
+        <div class="label">First-Wall Losses</div>
+        <div class="value" id="metricStrikes">0 / 1</div>
+        <div class="sub" id="metricLossPct">Loss fraction: 0%</div>
       </div>
     </div>
 
-    <div class="physics-note" id="physicsNote">
-      <strong>Tokamak Drift Physics:</strong> Because B&phi; &prop; 1/R is stronger on the inboard side, ions experience vertical &nabla;B and curvature drift. Adding a poloidal field (finite safety factor q) twists field lines helically so vertical drifts cancel over a full transit—forming closed passing or banana orbits.
+    <div class="pwi-card" id="pwiCard">
+      <strong>IAEA Wall PWI (Tungsten W):</strong> 0 strikes recorded. Sputtering yield (Bohdansky) &amp; localized divertor heat load update live on impact.
     </div>
 
     <div class="action-row">
-      <button class="action-btn primary" id="resetBtn">Re-Inject Plasma</button>
-      <button class="action-btn" id="exportCsvBtn">Export RK4 CSV</button>
+      <button class="action-btn primary" id="resetBtn">Re-Inject Ions</button>
+      <button class="action-btn" id="exportCsvBtn">Export Orbit CSV</button>
     </div>
   </aside>
 
   <main class="viewport">
     <div id="canvasContainer"></div>
+
     <div class="hud-overlay">
-      <div><strong>Integrator:</strong> 4th-Order Runge-Kutta (RK4)</div>
-      <div><strong>Equation:</strong> dv/dt = (q/m)(v &times; B(r))</div>
-      <div id="hudGeom"><strong>Geometry:</strong> R0 = 3.0 m, Minor Radius a = 1.0 m</div>
+      <div id="hudEq"><strong>Equilibrium:</strong> MIT SPARC (R0 = 1.85 m, a = 0.57 m, &kappa; = 1.97, &delta; = 0.54)</div>
+      <div id="hudSolver"><strong>Solver:</strong> Boris Pusher | Exact SI Units | &nabla;&middot;B = 0 via &psi;(R,Z)</div>
+      <div id="hudTime"><strong>Simulated Time:</strong> 0.00 &mu;s</div>
     </div>
+
+    <div class="poloidal-inset" id="poloidalBox">
+      <div class="poloidal-header">
+        <strong>Poloidal Cross-Section (R, Z)</strong>
+        <span id="poloidalMeta">&psi;N contours + LCFS</span>
+      </div>
+      <canvas id="poloidalCanvas" width="236" height="250"></canvas>
+    </div>
+
     <div class="hud-controls">
-      Left-drag: Rotate 3D | Scroll: Zoom | Right-drag: Pan
+      Left-drag: Rotate 3D | Scroll: Zoom | Right-drag: Pan | Drop .geqdsk anywhere
     </div>
   </main>
 
   <script>
-    // Normalized simulation units scaled to physical reactor parameters (R0 = 3.0 m, a = 1.0 m)
-    const R0 = 3.0;
-    const MINOR_A = 1.0;
-    const MIRROR_HALF_L = 3.4;
-    const MIRROR_R = 1.15;
+    // Physical SI Constants
+    const E_CHARGE = 1.602176634e-19;
+    const AMU_KG = 1.6605390666e-27;
 
     const SPECIES = {
-      deuteron: { qSign: 1, massRatio: 2.0, color: 0x38bdf8, label: "D+" },
-      alpha:    { qSign: 2, massRatio: 4.0, color: 0xf97316, label: "He4++" },
-      electron: { qSign: -1, massRatio: 0.08, color: 0xa855f7, label: "e-" } // Scaled mass ratio for real-time visualization
+      alpha:    { q: 2 * E_CHARGE, m: 4.0015 * AMU_KG, Z1: 2, M1: 4.0026, color: 0xf97316, hex: "#f97316", label: "He-4++" },
+      deuteron: { q: 1 * E_CHARGE, m: 2.0135 * AMU_KG, Z1: 1, M1: 2.0141, color: 0x38bdf8, hex: "#38bdf8", label: "D+" },
+      triton:   { q: 1 * E_CHARGE, m: 3.0155 * AMU_KG, Z1: 1, M1: 3.0160, color: 0xa855f7, hex: "#a855f7", label: "T+" }
     };
 
-    let geomType = "tokamak";
-    let speciesKey = "deuteron";
-    let B0 = 3.5;
-    let twistParam = 2.4; // Safety factor q (Tokamak) or Mirror Ratio Rm (Mirror)
-    let pitchDeg = 68;
-    let energyKeV = 50;
-    let stepCount = 0;
-    let wallStrikes = 0;
-    let trajectoryLog = [];
+    // Bohdansky / Eckstein empirical parameters for IAEA PWI physical sputtering
+    const WALL_MATERIALS = {
+      W:  { name: "Tungsten (W)",   Z2: 74, M2: 183.84, Esb: 8.68, Q: 0.045 },
+      Be: { name: "Beryllium (Be)", Z2: 4,  M2: 9.012,  Esb: 3.38, Q: 0.22  },
+      C:  { name: "Graphite (C)",   Z2: 6,  M2: 12.011, Esb: 7.41, Q: 0.14  }
+    };
 
-    // Three.js Setup
+    // Global Simulation State
+    let mode = "tokamak"; // "tokamak" (uses Equilibrium grid) | "mirror"
+    let eq = null;        // Active Equilibrium Object (Solov'ev or parsed G-EQDSK)
+    let customGeqdskLoaded = false;
+
+    let integrator = "boris";
+    let speciesKey = "alpha";
+    let wallKey = "W";
+    let ensembleCount = 1;
+    let B0 = 12.2;
+    let twistParam = 3.4; // q95 for tokamak or mirror ratio Rm for mirror
+    let pitchDeg = 66;
+    let energyKeV = 3500;
+    let radialEr_kVm = 0;
+    let omegaDt = 0.20;
+
+    let stepCount = 0;
+    let simTimeSec = 0;
+    let strikes = [];
+    let trajectoryLog = [];
+    let particles = [];
+
+    // Mirror dimensions (SI meters)
+    const MIRROR_HALF_L = 3.2;
+    const MIRROR_R = 1.0;
+
+    // 1. Solov'ev D-Shaped Equilibrium Generator (65x65 Grid)
+    function buildAnalyticEquilibrium(name, R0, a, kappa, delta, b0Val, qVal) {
+      const nw = 65, nh = 65;
+      const rleft = Math.max(0.25, R0 - 1.45 * a);
+      const rdim = 2.9 * a;
+      const zdim = 2.9 * kappa * a;
+      const zmid = 0.0;
+      const dr = rdim / (nw - 1);
+      const dz = zdim / (nh - 1);
+
+      const qEff = qVal >= 11.8 ? 1e6 : qVal;
+      const psiScale = (b0Val * a * a / (2.0 * qEff * R0)) * Math.sqrt((1 + kappa * kappa) / 2);
+
+      const psirz = new Float64Array(nw * nh);
+      for (let iz = 0; iz < nh; iz++) {
+        const Z = zmid - 0.5 * zdim + iz * dz;
+        for (let ir = 0; ir < nw; ir++) {
+          const R = rleft + ir * dr;
+          const shapeTerm = Math.max(0.38, 1.0 + delta * ((R - R0) / a));
+          const radTerm = Math.pow((R * R - R0 * R0) / (2.0 * R0 * a), 2);
+          const vertTerm = Math.pow(Z / (kappa * a), 2) * shapeTerm;
+          psirz[iz * nw + ir] = psiScale * (radTerm + vertTerm);
+        }
+      }
+
+      const simag = 0.0;
+      const sibry = psiScale;
+      const fpol = new Float64Array(nw);
+      for (let i = 0; i < nw; i++) {
+        fpol[i] = b0Val * R0;
+      }
+
+      // Miller parameterized LCFS (rbbbs, zbbbs) & First Wall / Limiter with lower divertor notch
+      const nPts = 72;
+      const rbbbs = [], zbbbs = [], rlim = [], zlim = [];
+      for (let i = 0; i <= nPts; i++) {
+        const th = (i / nPts) * Math.PI * 2;
+        const rL = R0 + a * Math.cos(th + delta * Math.sin(th));
+        const zL = kappa * a * Math.sin(th);
+        rbbbs.push(rL);
+        zbbbs.push(zL);
+
+        const wallPad = 1.13;
+        const divertorDrop = th > 1.35 * Math.PI && th < 1.65 * Math.PI
+          ? 0.14 * kappa * a * Math.sin(((th - 1.35 * Math.PI) / (0.3 * Math.PI)) * Math.PI)
+          : 0;
+        rlim.push(R0 + wallPad * a * Math.cos(th + delta * Math.sin(th)));
+        zlim.push(wallPad * kappa * a * Math.sin(th) - divertorDrop);
+      }
+
+      return {
+        name,
+        nw, nh, rdim, zdim, rcentr: R0, rleft, zmid,
+        rmaxis: R0, zmaxis: 0.0, simag, sibry, bcentr: b0Val,
+        a, kappa, delta,
+        fpol, psirz, rbbbs, zbbbs, rlim, zlim
+      };
+    }
+
+    // 2. Client-Side Fortran G-EQDSK (.geqdsk / .gfile) Parser
+    function parseGeqdsk(text, filename) {
+      const lines = text.replace(/\r/g, "").split("\n").filter((l) => l.trim().length > 0);
+      if (lines.length < 10) throw new Error("File too short to be valid G-EQDSK.");
+
+      // Header line: last two integers are nw, nh
+      const headerInts = lines[0].match(/\d+/g);
+      if (!headerInts || headerInts.length < 2) throw new Error("Cannot read nw, nh from header.");
+      const nw = parseInt(headerInts[headerInts.length - 2], 10);
+      const nh = parseInt(headerInts[headerInts.length - 1], 10);
+      if (nw < 5 || nh < 5 || nw > 1025 || nh > 1025) throw new Error(`Invalid grid dimensions (${nw}x${nh}).`);
+
+      // Extract all Fortran floats from remaining body (handles packed negative exponents with no spaces)
+      const bodyText = lines.slice(1).join(" ");
+      const floatRegex = /[+-]?(?:\d+\.\d*|\.\d+)(?:[eEdD][+-]?\d+)?/g;
+      const rawFloats = bodyText.match(floatRegex);
+      if (!rawFloats || rawFloats.length < 20 + 5 * nw + nw * nh) {
+        throw new Error("Incomplete G-EQDSK numerical arrays.");
+      }
+
+      const floats = rawFloats.map((s) => parseFloat(s.replace(/[dD]/, "e")));
+      let idx = 0;
+      const next = () => floats[idx++];
+
+      const rdim = next(), zdim = next(), rcentr = next(), rleft = next(), zmid = next();
+      const rmaxis = next(), zmaxis = next(), simag = next(), sibry = next(), bcentr = next();
+      const current = next(); next(); next(); next(); next();
+      next(); next(); next(); next(); next();
+
+      const readArr = (n) => {
+        const arr = new Float64Array(n);
+        for (let i = 0; i < n; i++) arr[i] = next();
+        return arr;
+      };
+
+      const fpol = readArr(nw);
+      const pres = readArr(nw);
+      const ffprim = readArr(nw);
+      const pprime = readArr(nw);
+      const psirz = readArr(nw * nh);
+      const qpsi = readArr(nw);
+
+      // Parse nbbbs, limitr and boundary/limiter polygons from remainder of text
+      // Count how many tokens consumed up to end of qpsi:
+      const consumedFloats = idx;
+      let rbbbs = [], zbbbs = [], rlim = [], zlim = [];
+
+      // Find the line containing nbbbs and limitr (two integers with no decimal points)
+      let boundaryStartLine = -1;
+      for (let i = 5; i < lines.length; i++) {
+        const m = lines[i].trim().match(/^(\d+)\s+(\d+)$/);
+        if (m) {
+          const nbbbs = parseInt(m[1], 10);
+          const limitr = parseInt(m[2], 10);
+          if (nbbbs >= 0 && limitr >= 0 && nbbbs < 5000 && limitr < 5000) {
+            boundaryStartLine = i;
+            const tailText = lines.slice(i + 1).join(" ");
+            const tailFloats = (tailText.match(floatRegex) || []).map((s) => parseFloat(s.replace(/[dD]/, "e")));
+            for (let k = 0; k < nbbbs && 2 * k + 1 < tailFloats.length; k++) {
+              rbbbs.push(tailFloats[2 * k]);
+              zbbbs.push(tailFloats[2 * k + 1]);
+            }
+            const limOff = 2 * nbbbs;
+            for (let k = 0; k < limitr && limOff + 2 * k + 1 < tailFloats.length; k++) {
+              rlim.push(tailFloats[limOff + 2 * k]);
+              zlim.push(tailFloats[limOff + 2 * k + 1]);
+            }
+            break;
+          }
+        }
+      }
+
+      // Fallback rectangular limiter if file omits rlim/zlim
+      if (rlim.length < 4) {
+        const padR = rdim * 0.08, padZ = zdim * 0.08;
+        rlim = [rleft + padR, rleft + rdim - padR, rleft + rdim - padR, rleft + padR, rleft + padR];
+        zlim = [zmid - zdim / 2 + padZ, zmid - zdim / 2 + padZ, zmid + zdim / 2 - padZ, zmid + zdim / 2 - padZ, zmid - zdim / 2 + padZ];
+      }
+
+      const aEst = rbbbs.length > 4 ? (Math.max(...rbbbs) - Math.min(...rbbbs)) / 2 : rdim * 0.35;
+      const kEst = rbbbs.length > 4 ? (Math.max(...zbbbs) - Math.min(...zbbbs)) / (2 * aEst) : 1.5;
+
+      return {
+        name: filename,
+        nw, nh, rdim, zdim, rcentr: Math.abs(rcentr), rleft, zmid,
+        rmaxis, zmaxis, simag, sibry, bcentr: Math.abs(bcentr) || 5.0,
+        a: aEst, kappa: kEst, delta: 0.35,
+        fpol, psirz, qpsi, rbbbs, zbbbs, rlim, zlim
+      };
+    }
+
+    function exportSampleGeqdsk(eqObj) {
+      const fmt = (v) => {
+        const s = v.toExponential(9).toUpperCase().replace("E+", "E+").replace("E-", "E-");
+        return s.padStart(16, " ");
+      };
+      const fmtBlock = (arr) => {
+        let out = "";
+        for (let i = 0; i < arr.length; i++) {
+          out += fmt(arr[i]);
+          if ((i + 1) % 5 === 0 || i === arr.length - 1) out += "\n";
+        }
+        return out;
+      };
+      const zeros = new Float64Array(eqObj.nw);
+      const qArr = new Float64Array(eqObj.nw).fill(twistParam);
+
+      let txt = `  SPARC_SOLOVEV_SAMPLE                           0 ${String(eqObj.nw).padStart(4)} ${String(eqObj.nh).padStart(4)}\n`;
+      txt += fmtBlock([eqObj.rdim, eqObj.zdim, eqObj.rcentr, eqObj.rleft, eqObj.zmid]);
+      txt += fmtBlock([eqObj.rmaxis, eqObj.zmaxis, eqObj.simag, eqObj.sibry, eqObj.bcentr]);
+      txt += fmtBlock([8.7e6, eqObj.simag, 0.0, eqObj.rmaxis, 0.0]);
+      txt += fmtBlock([eqObj.zmaxis, 0.0, eqObj.sibry, 0.0, 0.0]);
+      txt += fmtBlock(eqObj.fpol);
+      txt += fmtBlock(zeros);
+      txt += fmtBlock(zeros);
+      txt += fmtBlock(zeros);
+      txt += fmtBlock(eqObj.psirz);
+      txt += fmtBlock(qArr);
+      txt += `${String(eqObj.rbbbs.length).padStart(5)} ${String(eqObj.rlim.length).padStart(5)}\n`;
+
+      const bbbsPairs = [];
+      for (let i = 0; i < eqObj.rbbbs.length; i++) bbbsPairs.push(eqObj.rbbbs[i], eqObj.zbbbs[i]);
+      txt += fmtBlock(bbbsPairs);
+
+      const limPairs = [];
+      for (let i = 0; i < eqObj.rlim.length; i++) limPairs.push(eqObj.rlim[i], eqObj.zlim[i]);
+      txt += fmtBlock(limPairs);
+      return txt;
+    }
+
+    // 3. Exact Bilinear Field Evaluation B(R, phi, Z) & E(R, Z)
+    function samplePsiAndGrad(R, Z) {
+      const { nw, nh, rleft, rdim, zmid, zdim, psirz } = eq;
+      const dr = rdim / (nw - 1);
+      const dz = zdim / (nh - 1);
+      const zmin = zmid - 0.5 * zdim;
+
+      const fr = Math.max(0.001, Math.min(nw - 1.001, (R - rleft) / dr));
+      const fz = Math.max(0.001, Math.min(nh - 1.001, (Z - zmin) / dz));
+      const ir = Math.floor(fr);
+      const iz = Math.floor(fz);
+      const tx = fr - ir;
+      const ty = fz - iz;
+
+      const p00 = psirz[iz * nw + ir];
+      const p10 = psirz[iz * nw + ir + 1];
+      const p01 = psirz[(iz + 1) * nw + ir];
+      const p11 = psirz[(iz + 1) * nw + ir + 1];
+
+      const psi = (1 - tx) * (1 - ty) * p00 + tx * (1 - ty) * p10 + (1 - tx) * ty * p01 + tx * ty * p11;
+      const dpsi_dR = ((1 - ty) * (p10 - p00) + ty * (p11 - p01)) / dr;
+      const dpsi_dZ = ((1 - tx) * (p01 - p00) + tx * (p11 - p10)) / dz;
+      return { psi, dpsi_dR, dpsi_dZ };
+    }
+
+    function getFieldsSI(pos) {
+      // Three.js (x, y, z) -> Cylindrical (R = hypot(x, z), Z_tok = y, phi = atan2(z, x))
+      // Right-handed cylindrical basis: R_hat = (cos, 0, sin), Z_hat = (0, 1, 0), phi_hat = (sin, 0, -cos)
+      if (mode === "tokamak") {
+        const R = Math.max(0.15, Math.hypot(pos.x, pos.z));
+        const Z = pos.y;
+        const cosP = pos.x / R;
+        const sinP = pos.z / R;
+
+        const { psi, dpsi_dR, dpsi_dZ } = samplePsiAndGrad(R, Z);
+        const psiNorm = Math.max(0, Math.min(1, (psi - eq.simag) / (eq.sibry - eq.simag || 1e-6)));
+        const fIdx = Math.min(eq.nw - 1, Math.floor(psiNorm * (eq.nw - 1)));
+        const Fpsi = eq.fpol[fIdx];
+
+        // B = (1/R)(grad(psi) x phi_hat) + (F/R) phi_hat -> B_R = -(1/R) dpsi/dZ, B_Z = (1/R) dpsi/dR
+        const BR = -dpsi_dZ / R;
+        const BZ = dpsi_dR / R;
+        const Bphi = Fpsi / R;
+
+        const Bx = BR * cosP + Bphi * sinP;
+        const By = BZ;
+        const Bz = BR * sinP - Bphi * cosP;
+
+        // Radial Electric Field E_r along outward flux normal grad(psi) / |grad(psi)|
+        let Ex = 0, Ey = 0, Ez = 0;
+        if (radialEr_kVm !== 0) {
+          const gMag = Math.hypot(dpsi_dR, dpsi_dZ);
+          if (gMag > 1e-9) {
+            const signPsi = eq.sibry >= eq.simag ? 1 : -1;
+            const erVm = radialEr_kVm * 1000 * signPsi;
+            const ER = erVm * (dpsi_dR / gMag);
+            const EZ = erVm * (dpsi_dZ / gMag);
+            Ex = ER * cosP;
+            Ey = EZ;
+            Ez = ER * sinP;
+          }
+        }
+        return { B: new THREE.Vector3(Bx, By, Bz), E: new THREE.Vector3(Ex, Ey, Ez) };
+      } else {
+        // Axisymmetric Magnetic Mirror along Z: Bz(z) = B0 * (1 + (Rm - 1)*(z/L)^2)
+        const Rm = Math.max(1.2, twistParam);
+        const alpha = (Rm - 1.0) / (MIRROR_HALF_L * MIRROR_HALF_L);
+        const z = pos.z;
+        const Bz = B0 * (1.0 + alpha * z * z);
+        const dBz_dz = 2.0 * B0 * alpha * z;
+        const Bx = -0.5 * pos.x * dBz_dz;
+        const By = -0.5 * pos.y * dBz_dz;
+        let Ex = 0, Ey = 0;
+        if (radialEr_kVm !== 0) {
+          const r = Math.hypot(pos.x, pos.y);
+          if (r > 1e-4) {
+            Ex = (radialEr_kVm * 1000 * pos.x) / r;
+            Ey = (radialEr_kVm * 1000 * pos.y) / r;
+          }
+        }
+        return { B: new THREE.Vector3(Bx, By, Bz), E: new THREE.Vector3(Ex, Ey, 0) };
+      }
+    }
+
+    // Ray-casting point-in-polygon for arbitrary G-EQDSK limiter wall
+    function isInsideLimiter(r, z, polyR, polyZ) {
+      let inside = false;
+      for (let i = 0, j = polyR.length - 1; i < polyR.length; j = i++) {
+        const xi = polyR[i], yi = polyZ[i];
+        const xj = polyR[j], yj = polyZ[j];
+        const intersect = (yi > z) !== (yj > z) && r < ((xj - xi) * (z - yi)) / (yj - yi + 1e-12) + xi;
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    // 4. IAEA PWI Bohdansky Physical Sputtering Yield Y(E0)
+    function computeSputteringYield(E_eV, sp, mat) {
+      const gamma = (4 * sp.M1 * mat.M2) / Math.pow(sp.M1 + mat.M2, 2);
+      const Eth = sp.M1 / mat.M2 < 0.3
+        ? mat.Esb / (gamma * (1 - gamma))
+        : 8.0 * mat.Esb * Math.pow(sp.M1 / mat.M2, 0.4);
+      if (E_eV <= Eth) return 0;
+
+      // Reduced Lindhard energy epsilon
+      const aL = 0.4685 * Math.pow(Math.pow(sp.Z1, 2 / 3) + Math.pow(mat.Z2, 2 / 3), -0.5);
+      const Etf = 30.74 * sp.Z1 * mat.Z2 * ((sp.M1 + mat.M2) / mat.M2) / aL;
+      const eps = E_eV / Etf;
+      const sn = (3.441 * Math.sqrt(eps) * Math.log(eps + 2.718)) /
+                 (1 + 6.355 * Math.sqrt(eps) + eps * (6.882 * Math.sqrt(eps) - 1.708));
+      const ratio = Eth / E_eV;
+      const Y = mat.Q * sn * (1 - Math.pow(ratio, 2 / 3)) * Math.pow(1 - ratio, 2);
+      return Math.max(0, Y);
+    }
+
+    // 5. Three.js 3D Scene & Auto-Morphing Vessel Builder
     const container = document.getElementById("canvasContainer");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1120);
 
-    const camera = new THREE.PerspectiveCamera(48, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 5.2, 6.8);
-
+    const camera = new THREE.PerspectiveCamera(46, container.clientWidth / container.clientHeight, 0.05, 200);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -349,343 +789,438 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    dirLight.position.set(6, 10, 8);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    dirLight.position.set(10, 14, 10);
     scene.add(dirLight);
 
     const vesselGroup = new THREE.Group();
     const coilsGroup = new THREE.Group();
+    const lcfsGroup = new THREE.Group();
     const strikeGroup = new THREE.Group();
-    scene.add(vesselGroup, coilsGroup, strikeGroup);
+    scene.add(vesselGroup, coilsGroup, lcfsGroup, strikeGroup);
 
-    function buildGeometryVisuals() {
+    function build3DMachine() {
       vesselGroup.clear();
       coilsGroup.clear();
+      lcfsGroup.clear();
 
-      if (geomType === "tokamak") {
-        // Transparent Torus First Wall (rotated into XZ horizontal plane)
-        const torusGeo = new THREE.TorusGeometry(R0, MINOR_A, 28, 72);
-        torusGeo.rotateX(Math.PI / 2);
-        const torusMat = new THREE.MeshBasicMaterial({
-          color: 0x334155,
-          wireframe: true,
-          transparent: true,
-          opacity: 0.22
-        });
-        vesselGroup.add(new THREE.Mesh(torusGeo, torusMat));
+      if (mode === "tokamak") {
+        // Build 3D First Wall by revolving exact limiter polygon (rlim, zlim)
+        const lathePts = eq.rlim.map((r, i) => new THREE.Vector2(Math.max(0.05, r), eq.zlim[i]));
+        const wallGeo = new THREE.LatheGeometry(lathePts, 44);
+        vesselGroup.add(new THREE.Mesh(
+          wallGeo,
+          new THREE.MeshBasicMaterial({ color: 0x334155, wireframe: true, transparent: true, opacity: 0.22 })
+        ));
 
-        // Central Solenoid Column
-        const solGeo = new THREE.CylinderGeometry(0.65, 0.65, 2.4, 24);
-        const solMat = new THREE.MeshPhongMaterial({ color: 0x1e293b, transparent: true, opacity: 0.75 });
-        vesselGroup.add(new THREE.Mesh(solGeo, solMat));
-
-        // 12 Toroidal Field (TF) Coils
-        for (let i = 0; i < 12; i++) {
-          const phi = (i / 12) * Math.PI * 2;
-          const coilGeo = new THREE.TorusGeometry(MINOR_A * 1.12, 0.03, 10, 36);
-          const coilMesh = new THREE.Mesh(coilGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 }));
-          coilMesh.position.set(R0 * Math.cos(phi), 0, R0 * Math.sin(phi));
-          coilMesh.rotation.y = -phi;
-          coilsGroup.add(coilMesh);
+        // Central Solenoid Column sized to inner bore
+        const minR = Math.min(...eq.rlim);
+        if (minR > 0.25) {
+          const solH = (Math.max(...eq.zlim) - Math.min(...eq.zlim)) * 1.15;
+          const solMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(minR * 0.72, minR * 0.72, solH, 24),
+            new THREE.MeshPhongMaterial({ color: 0x1e293b, transparent: true, opacity: 0.72 })
+          );
+          vesselGroup.add(solMesh);
         }
-        document.getElementById("hudGeom").innerHTML = "<strong>Geometry:</strong> Tokamak R0 = 3.0 m, Minor Radius a = 1.0 m";
-      } else if (geomType === "mirror") {
-        // Cylindrical Vacuum Chamber along Z
+
+        // 12 D-Shaped Toroidal Field Coils morphed from exact limiter polygon
+        const nCoils = 12;
+        for (let c = 0; c < nCoils; c++) {
+          const phi = (c / nCoils) * Math.PI * 2;
+          const pts = eq.rlim.map((r, i) => {
+            const rOut = eq.rmaxis + (r - eq.rmaxis) * 1.15;
+            const zOut = eq.zmaxis + (eq.zlim[i] - eq.zmaxis) * 1.15;
+            return new THREE.Vector3(rOut * Math.cos(phi), zOut, rOut * Math.sin(phi));
+          });
+          const coilLine = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(pts),
+            new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+          );
+          coilsGroup.add(coilLine);
+        }
+
+        // LCFS Separatrix Wireframe Ribbons
+        if (eq.rbbbs.length > 4) {
+          const lcfsPts = eq.rbbbs.map((r, i) => new THREE.Vector2(Math.max(0.05, r), eq.zbbbs[i]));
+          const lcfsGeo = new THREE.LatheGeometry(lcfsPts, 28);
+          lcfsGroup.add(new THREE.Mesh(
+            lcfsGeo,
+            new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.09 })
+          ));
+        }
+
+        // Auto-frame camera to machine scale
+        const camScale = Math.max(2.2, eq.rcentr + eq.a * 1.6);
+        camera.position.set(0, camScale * 1.25, camScale * 1.75);
+        controls.target.set(0, eq.zmaxis, 0);
+        controls.update();
+
+        document.getElementById("hudEq").innerHTML =
+          `<strong>Equilibrium:</strong> ${eq.name} (R0=${eq.rcentr.toFixed(2)}m, a=${eq.a.toFixed(2)}m, &kappa;=${eq.kappa.toFixed(2)})`;
+      } else {
         const cylGeo = new THREE.CylinderGeometry(MIRROR_R, MIRROR_R, MIRROR_HALF_L * 2, 32, 1, true);
         cylGeo.rotateX(Math.PI / 2);
-        vesselGroup.add(new THREE.Mesh(cylGeo, new THREE.MeshBasicMaterial({ color: 0x334155, wireframe: true, transparent: true, opacity: 0.24 })));
-
-        // High-Field Mirror End Coils + Midplane Coils
-        [-MIRROR_HALF_L, -1.7, 0, 1.7, MIRROR_HALF_L].forEach((zPos, idx) => {
+        vesselGroup.add(new THREE.Mesh(
+          cylGeo,
+          new THREE.MeshBasicMaterial({ color: 0x334155, wireframe: true, transparent: true, opacity: 0.24 })
+        ));
+        [-MIRROR_HALF_L, -1.6, 0, 1.6, MIRROR_HALF_L].forEach((zPos, idx) => {
           const isEnd = idx === 0 || idx === 4;
-          const cGeo = new THREE.TorusGeometry(MIRROR_R * 1.08, isEnd ? 0.06 : 0.03, 12, 40);
-          const cMat = new THREE.MeshBasicMaterial({ color: isEnd ? 0xf97316 : 0x38bdf8, transparent: true, opacity: isEnd ? 0.8 : 0.4 });
-          const m = new THREE.Mesh(cGeo, cMat);
+          const m = new THREE.Mesh(
+            new THREE.TorusGeometry(MIRROR_R * 1.08, isEnd ? 0.055 : 0.025, 12, 40),
+            new THREE.MeshBasicMaterial({ color: isEnd ? 0xf97316 : 0x38bdf8, transparent: true, opacity: isEnd ? 0.85 : 0.4 })
+          );
           m.position.z = zPos;
           coilsGroup.add(m);
         });
-        document.getElementById("hudGeom").innerHTML = `<strong>Geometry:</strong> Magnetic Mirror L = 6.8 m, Loss Cone &theta;c = ${(Math.asin(1 / Math.sqrt(twistParam)) * 180 / Math.PI).toFixed(1)}&deg;`;
-      } else {
-        // Uniform Bz Box + Vertical Field Lines
-        const boxGeo = new THREE.BoxGeometry(4.4, 4.4, 4.4);
-        vesselGroup.add(new THREE.Mesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0x334155, wireframe: true, transparent: true, opacity: 0.25 })));
-        for (let x = -1.5; x <= 1.5; x += 1.5) {
-          for (let z = -1.5; z <= 1.5; z += 1.5) {
-            const pts = [new THREE.Vector3(x, -2.2, z), new THREE.Vector3(x, 2.2, z)];
-            const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25 }));
-            coilsGroup.add(line);
+        camera.position.set(5.4, 2.5, 5.2);
+        controls.target.set(0, 0, 0);
+        controls.update();
+        const thC = (Math.asin(1 / Math.sqrt(Math.max(1.2, twistParam))) * 180 / Math.PI).toFixed(1);
+        document.getElementById("hudEq").innerHTML = `<strong>Equilibrium:</strong> Magnetic Mirror Bottle (L=${(MIRROR_HALF_L * 2).toFixed(1)}m, Loss Cone &theta;c=${thC}&deg;)`;
+      }
+    }
+
+    // 6. 2D Poloidal (R, Z) Cross-Section Canvas Renderer
+    const pCanvas = document.getElementById("poloidalCanvas");
+    const pCtx = pCanvas.getContext("2d");
+    let bgPoloidalImage = null;
+
+    function renderPoloidalBackground() {
+      const W = pCanvas.width, H = pCanvas.height;
+      pCtx.fillStyle = "#070c18";
+      pCtx.fillRect(0, 0, W, H);
+
+      if (mode !== "tokamak") {
+        // Draw mirror (z, r) plane outline
+        pCtx.strokeStyle = "#334155";
+        pCtx.strokeRect(20, 40, W - 40, H - 80);
+        pCtx.fillStyle = "#94a3b8";
+        pCtx.font = "10px sans-serif";
+        pCtx.fillText("Mirror (Z, R) Axial Plane", 58, 24);
+        bgPoloidalImage = pCtx.getImageData(0, 0, W, H);
+        return;
+      }
+
+      const mapR = (R) => 12 + ((R - eq.rleft) / eq.rdim) * (W - 24);
+      const mapZ = (Z) => H - 12 - ((Z - (eq.zmid - eq.zdim / 2)) / eq.zdim) * (H - 24);
+
+      // Shade flux surfaces psi_N in [0, 1]
+      const img = pCtx.createImageData(W, H);
+      for (let py = 0; py < H; py++) {
+        const Z = (eq.zmid - eq.zdim / 2) + ((H - 12 - py) / (H - 24)) * eq.zdim;
+        for (let px = 0; px < W; px++) {
+          const R = eq.rleft + ((px - 12) / (W - 24)) * eq.rdim;
+          const idx = (py * W + px) * 4;
+          if (R < eq.rleft || R > eq.rleft + eq.rdim || Math.abs(Z - eq.zmid) > eq.zdim / 2) {
+            img.data[idx] = 7; img.data[idx + 1] = 12; img.data[idx + 2] = 24; img.data[idx + 3] = 255;
+            continue;
+          }
+          const { psi } = samplePsiAndGrad(R, Z);
+          const psiN = (psi - eq.simag) / (eq.sibry - eq.simag || 1e-6);
+          if (psiN >= 0 && psiN <= 1.05) {
+            // Subtle contour lines every 0.2 in psiN
+            const band = Math.abs((psiN * 5) - Math.round(psiN * 5)) < 0.045;
+            img.data[idx]     = band ? 56  : Math.round(14 + (1 - psiN) * 18);
+            img.data[idx + 1] = band ? 130 : Math.round(28 + (1 - psiN) * 32);
+            img.data[idx + 2] = band ? 190 : Math.round(52 + (1 - psiN) * 45);
+            img.data[idx + 3] = 255;
+          } else {
+            img.data[idx] = 7; img.data[idx + 1] = 12; img.data[idx + 2] = 24; img.data[idx + 3] = 255;
           }
         }
-        document.getElementById("hudGeom").innerHTML = "<strong>Geometry:</strong> Uniform Vertical Field B = B0 y&#770;";
       }
+      pCtx.putImageData(img, 0, 0);
+
+      // Draw Limiter Wall
+      pCtx.beginPath();
+      eq.rlim.forEach((r, i) => {
+        const x = mapR(r), y = mapZ(eq.zlim[i]);
+        if (i === 0) pCtx.moveTo(x, y); else pCtx.lineTo(x, y);
+      });
+      pCtx.strokeStyle = "#94a3b8";
+      pCtx.lineWidth = 1.6;
+      pCtx.stroke();
+
+      // Draw LCFS Separatrix
+      if (eq.rbbbs.length > 4) {
+        pCtx.beginPath();
+        eq.rbbbs.forEach((r, i) => {
+          const x = mapR(r), y = mapZ(eq.zbbbs[i]);
+          if (i === 0) pCtx.moveTo(x, y); else pCtx.lineTo(x, y);
+        });
+        pCtx.setLineDash([4, 3]);
+        pCtx.strokeStyle = "#22d3ee";
+        pCtx.lineWidth = 1.2;
+        pCtx.stroke();
+        pCtx.setLineDash([]);
+      }
+
+      // Magnetic Axis Cross
+      const ax = mapR(eq.rmaxis), ay = mapZ(eq.zmaxis);
+      pCtx.strokeStyle = "#f97316";
+      pCtx.lineWidth = 1.5;
+      pCtx.beginPath();
+      pCtx.moveTo(ax - 4, ay); pCtx.lineTo(ax + 4, ay);
+      pCtx.moveTo(ax, ay - 4); pCtx.lineTo(ax, ay + 4);
+      pCtx.stroke();
+
+      bgPoloidalImage = pCtx.getImageData(0, 0, W, H);
     }
 
-    // Magnetic Field Vector B(x, y, z)
-    function getBField(pos) {
-      const x = pos.x, y = pos.y, z = pos.z;
-      if (geomType === "tokamak") {
-        const R = Math.max(0.4, Math.hypot(x, z));
-        const r = Math.hypot(R - R0, y);
-        // Unit toroidal vector (-z/R, 0, x/R)
-        const tx = -z / R;
-        const tz = x / R;
-        // 1/R toroidal field falloff creates realistic grad-B and curvature drift
-        const Bphi = (B0 * R0) / R;
+    function drawPoloidalOverlay() {
+      if (!bgPoloidalImage) return;
+      pCtx.putImageData(bgPoloidalImage, 0, 0);
+      const W = pCanvas.width, H = pCanvas.height;
 
-        // Poloidal field Btheta = (r / (q * R0)) * Bphi (rotational transform)
-        const qEff = twistParam >= 9.8 ? 1e6 : twistParam;
-        const Btheta = (r / (qEff * R0)) * Bphi;
-        const cosTheta = r > 1e-5 ? (R - R0) / r : 0;
-        const sinTheta = r > 1e-5 ? y / r : 0;
+      const mapX = (p) => mode === "tokamak"
+        ? 12 + ((Math.hypot(p.x, p.z) - eq.rleft) / eq.rdim) * (W - 24)
+        : 20 + ((p.z + MIRROR_HALF_L) / (2 * MIRROR_HALF_L)) * (W - 40);
+      const mapY = (p) => mode === "tokamak"
+        ? H - 12 - ((p.y - (eq.zmid - eq.zdim / 2)) / eq.zdim) * (H - 24)
+        : H / 2 - (Math.hypot(p.x, p.y) / MIRROR_R) * ((H - 80) / 2);
 
-        // Poloidal unit vector in R-Y plane: (-sinTheta * R_hat + cosTheta * y_hat)
-        const rx = x / R, rz = z / R;
-        const px = -sinTheta * rx;
-        const py = cosTheta;
-        const pz = -sinTheta * rz;
+      // Lead particle 2D banana / passing orbit trail
+      const lead = particles[0];
+      if (lead && lead.trail.length > 1) {
+        pCtx.beginPath();
+        for (let i = 0; i < lead.trail.length; i++) {
+          const x = mapX(lead.trail[i]), y = mapY(lead.trail[i]);
+          if (i === 0) pCtx.moveTo(x, y); else pCtx.lineTo(x, y);
+        }
+        pCtx.strokeStyle = "#facc15";
+        pCtx.lineWidth = 1.5;
+        pCtx.stroke();
 
-        return new THREE.Vector3(
-          Bphi * tx + Btheta * px,
-          Btheta * py,
-          Bphi * tz + Btheta * pz
-        );
-      } else if (geomType === "mirror") {
-        // Axisymmetric magnetic bottle along Z: Bz(z) = B0 * (1 + (Rm - 1)*(z/L)^2)
-        // Solenoidal div(B)=0 requires Br = -0.5 * r * dBz/dz
-        const Rm = twistParam;
-        const alpha = (Rm - 1.0) / (MIRROR_HALF_L * MIRROR_HALF_L);
-        const Bz = B0 * (1.0 + alpha * z * z);
-        const dBz_dz = 2.0 * B0 * alpha * z;
-        const Bx = -0.5 * x * dBz_dz;
-        const By = -0.5 * y * dBz_dz;
-        return new THREE.Vector3(Bx, By, Bz);
-      } else {
-        return new THREE.Vector3(0, B0, 0);
+        pCtx.fillStyle = "#ffffff";
+        pCtx.beginPath();
+        pCtx.arc(mapX(lead.pos), mapY(lead.pos), 3, 0, Math.PI * 2);
+        pCtx.fill();
       }
-    }
 
-    // Particle Ensemble State
-    const MAX_TRAIL = 650;
-    let particles = [];
+      // Draw ensemble dots & wall strike red points
+      particles.slice(1).forEach((pt) => {
+        if (!pt.confined) return;
+        pCtx.fillStyle = SPECIES[speciesKey].hex;
+        pCtx.fillRect(mapX(pt.pos) - 1, mapY(pt.pos) - 1, 2.5, 2.5);
+      });
+
+      strikes.forEach((s) => {
+        pCtx.fillStyle = "#ef4444";
+        pCtx.beginPath();
+        pCtx.arc(mapX(s.pos), mapY(s.pos), 3.2, 0, Math.PI * 2);
+        pCtx.fill();
+      });
+    }
+    
+    // 7. Particle Injection & Boris / RK4 SI Pushers
+    const MAX_TRAIL = 520;
 
     function createParticles() {
-      particles.forEach((p) => {
-        scene.remove(p.mesh);
-        scene.remove(p.line);
-        scene.remove(p.gcLine);
-      });
+      particles.forEach((p) => { scene.remove(p.mesh); scene.remove(p.line); });
       strikeGroup.clear();
       particles = [];
+      strikes = [];
       stepCount = 0;
-      wallStrikes = 0;
+      simTimeSec = 0;
       trajectoryLog = [];
 
       const sp = SPECIES[speciesKey];
-      const count = document.getElementById("toggleMulti").checked ? 12 : 1;
-      const speedMag = 1.6 * Math.sqrt(energyKeV / 50) / Math.sqrt(sp.massRatio / 2.0);
+      const vMag = Math.sqrt((2 * energyKeV * 1000 * E_CHARGE) / sp.m);
       const pitchRad = (pitchDeg * Math.PI) / 180;
-      const vPerp = speedMag * Math.sin(pitchRad);
-      const vPar = speedMag * Math.cos(pitchRad);
+      const vPerp = vMag * Math.sin(pitchRad);
+      const vPar = vMag * Math.cos(pitchRad);
+      const dotSize = mode === "tokamak" ? Math.max(0.03, eq.a * 0.045) : 0.045;
 
-      for (let i = 0; i < count; i++) {
-        const phase = (i / count) * Math.PI * 2;
+      for (let i = 0; i < ensembleCount; i++) {
         let pos, vel;
+        if (mode === "tokamak") {
+          const phi = i === 0 ? 0 : (i / ensembleCount) * Math.PI * 2;
+          const radFrac = i === 0 ? 0.48 : 0.25 + 0.55 * ((i * 0.618) % 1);
+          const polAng = i === 0 ? 0.0 : (i * 2.399) % (Math.PI * 2);
+          const R = eq.rmaxis + radFrac * eq.a * Math.cos(polAng);
+          const Z = eq.zmaxis + radFrac * eq.kappa * eq.a * Math.sin(polAng) * 0.85;
+          pos = new THREE.Vector3(R * Math.cos(phi), Z, R * Math.sin(phi));
 
-        if (geomType === "tokamak") {
-          const rInit = 0.42;
-          const RInit = R0 + rInit * Math.cos(phase);
-          const yInit = rInit * Math.sin(phase);
-          const phi = i === 0 ? 0 : phase;
-          pos = new THREE.Vector3(RInit * Math.cos(phi), yInit, RInit * Math.sin(phi));
-          // Toroidal tangent + perpendicular gyration velocity
-          const tx = -Math.sin(phi), tz = Math.cos(phi);
-          const rx = Math.cos(phi), rz = Math.sin(phi);
-          vel = new THREE.Vector3(
-            vPar * tx + vPerp * rx,
-            vPerp * 0.25,
-            vPar * tz + vPerp * rz
-          );
-        } else if (geomType === "mirror") {
-          const rOff = 0.25;
-          pos = new THREE.Vector3(rOff * Math.cos(phase), rOff * Math.sin(phase), 0);
-          vel = new THREE.Vector3(-vPerp * Math.sin(phase), vPerp * Math.cos(phase), vPar);
+          // Align parallel velocity along local B_hat, perpendicular along R_hat / Z_hat
+          const { B } = getFieldsSI(pos);
+          const bHat = B.clone().normalize();
+          const upRef = new THREE.Vector3(0, 1, 0);
+          const e1 = new THREE.Vector3().crossVectors(bHat, upRef);
+          if (e1.lengthSq() < 1e-6) e1.set(1, 0, 0);
+          e1.normalize();
+          const e2 = new THREE.Vector3().crossVectors(bHat, e1).normalize();
+          const gyroPh = (i * 1.7) % (Math.PI * 2);
+          vel = bHat.multiplyScalar(vPar)
+            .addScaledVector(e1, vPerp * Math.cos(gyroPh))
+            .addScaledVector(e2, vPerp * Math.sin(gyroPh));
         } else {
-          pos = new THREE.Vector3(0.4 * Math.cos(phase), -1.5, 0.4 * Math.sin(phase));
-          vel = new THREE.Vector3(-vPerp * Math.sin(phase), vPar * 0.4, vPerp * Math.cos(phase));
+          const ang = (i / ensembleCount) * Math.PI * 2;
+          const rOff = 0.22;
+          pos = new THREE.Vector3(rOff * Math.cos(ang), rOff * Math.sin(ang), 0);
+          vel = new THREE.Vector3(-vPerp * Math.sin(ang), vPerp * Math.cos(ang), vPar);
         }
 
         const mesh = new THREE.Mesh(
-          new THREE.SphereGeometry(i === 0 ? 0.055 : 0.038, 12, 12),
+          new THREE.SphereGeometry(i === 0 ? dotSize : dotSize * 0.65, 10, 10),
           new THREE.MeshBasicMaterial({ color: i === 0 ? 0xffffff : sp.color })
         );
         mesh.position.copy(pos);
         scene.add(mesh);
 
-        const trailPositions = new Float32Array(MAX_TRAIL * 3);
+        const trailArr = new Float32Array(MAX_TRAIL * 3);
         const lineGeo = new THREE.BufferGeometry();
-        lineGeo.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
+        lineGeo.setAttribute("position", new THREE.BufferAttribute(trailArr, 3));
         lineGeo.setDrawRange(0, 0);
         const line = new THREE.Line(
           lineGeo,
-          new THREE.LineBasicMaterial({ color: sp.color, transparent: true, opacity: i === 0 ? 0.92 : 0.45 })
+          new THREE.LineBasicMaterial({ color: sp.color, transparent: true, opacity: i === 0 ? 0.92 : 0.28 })
         );
         scene.add(line);
 
-        const gcPositions = new Float32Array(MAX_TRAIL * 3);
-        const gcGeo = new THREE.BufferGeometry();
-        gcGeo.setAttribute("position", new THREE.BufferAttribute(gcPositions, 3));
-        gcGeo.setDrawRange(0, 0);
-        const gcLine = new THREE.Line(
-          gcGeo,
-          new THREE.LineBasicMaterial({ color: 0xfacc15, transparent: true, opacity: i === 0 ? 0.75 : 0.0 })
-        );
-        scene.add(gcLine);
-
         particles.push({
-          pos,
-          vel,
-          v0: vel.length(),
-          mesh,
-          line,
-          gcLine,
-          trail: [],
-          gcTrail: [],
-          confined: true,
-          statusLabel: "CONFINED"
+          pos, vel, v0: vel.length(),
+          mesh, line, trail: [], confined: true
         });
       }
       updateTelemetry();
+      drawPoloidalOverlay();
     }
 
-    function addStrikeMarker(pos) {
-      wallStrikes++;
+    function recordStrike(p) {
+      const sp = SPECIES[speciesKey];
+      const mat = WALL_MATERIALS[wallKey];
+      const E_eV = (0.5 * sp.m * p.vel.lengthSq()) / E_CHARGE;
+      const yieldVal = computeSputteringYield(E_eV, sp, mat);
+
+      strikes.push({ pos: p.pos.clone(), E_keV: E_eV / 1000, yield: yieldVal });
+      const rad = mode === "tokamak" ? Math.max(0.035, eq.a * 0.055) : 0.055;
       const m = new THREE.Mesh(
-        new THREE.SphereGeometry(0.065, 10, 10),
+        new THREE.SphereGeometry(rad, 8, 8),
         new THREE.MeshBasicMaterial({ color: 0xef4444 })
       );
-      m.position.copy(pos);
+      m.position.copy(p.pos);
       strikeGroup.add(m);
     }
 
-    // 4th-Order Runge-Kutta Step for Lorentz Acceleration a = (q/m) * (v x B(r))
-    function rk4Step(p, dt) {
+    function pushParticle(p, dt) {
       if (!p.confined) return;
       const sp = SPECIES[speciesKey];
-      const qOverM = (sp.qSign / sp.massRatio) * 4.5;
+      const qm = sp.q / sp.m;
 
-      const accel = (r, v) => {
-        const B = getBField(r);
-        return new THREE.Vector3().crossVectors(v, B).multiplyScalar(qOverM);
-      };
+      if (integrator === "boris") {
+        // Standard volume-preserving Boris pusher
+        const { B, E } = getFieldsSI(p.pos);
+        const halfE = E.clone().multiplyScalar(qm * 0.5 * dt);
+        const vMinus = p.vel.clone().add(halfE);
+        const tVec = B.clone().multiplyScalar(qm * 0.5 * dt);
+        const t2 = tVec.lengthSq();
+        const sVec = tVec.clone().multiplyScalar(2 / (1 + t2));
+        const vPrime = vMinus.clone().add(new THREE.Vector3().crossVectors(vMinus, tVec));
+        const vPlus = vMinus.add(new THREE.Vector3().crossVectors(vPrime, sVec));
+        p.vel.copy(vPlus.add(halfE));
+        p.pos.addScaledVector(p.vel, dt);
+      } else {
+        // 4th-Order Runge-Kutta (RK4)
+        const accel = (r, v) => {
+          const { B, E } = getFieldsSI(r);
+          return new THREE.Vector3().crossVectors(v, B).add(E).multiplyScalar(qm);
+        };
+        const k1v = accel(p.pos, p.vel), k1r = p.vel.clone();
+        const r2 = p.pos.clone().addScaledVector(k1r, 0.5 * dt);
+        const v2 = p.vel.clone().addScaledVector(k1v, 0.5 * dt);
+        const k2v = accel(r2, v2), k2r = v2;
+        const r3 = p.pos.clone().addScaledVector(k2r, 0.5 * dt);
+        const v3 = p.vel.clone().addScaledVector(k2v, 0.5 * dt);
+        const k3v = accel(r3, v3), k3r = v3;
+        const r4 = p.pos.clone().addScaledVector(k3r, dt);
+        const v4 = p.vel.clone().addScaledVector(k3v, dt);
+        const k4v = accel(r4, v4), k4r = v4;
 
-      const k1_v = accel(p.pos, p.vel);
-      const k1_r = p.vel.clone();
-
-      const r2 = p.pos.clone().addScaledVector(k1_r, 0.5 * dt);
-      const v2 = p.vel.clone().addScaledVector(k1_v, 0.5 * dt);
-      const k2_v = accel(r2, v2);
-      const k2_r = v2;
-
-      const r3 = p.pos.clone().addScaledVector(k2_r, 0.5 * dt);
-      const v3 = p.vel.clone().addScaledVector(k2_v, 0.5 * dt);
-      const k3_v = accel(r3, v3);
-      const k3_r = v3;
-
-      const r4 = p.pos.clone().addScaledVector(k3_r, dt);
-      const v4 = p.vel.clone().addScaledVector(k3_v, dt);
-      const k4_v = accel(r4, v4);
-      const k4_r = v4;
-
-      p.pos.addScaledVector(k1_r, dt / 6);
-      p.pos.addScaledVector(k2_r, dt / 3);
-      p.pos.addScaledVector(k3_r, dt / 3);
-      p.pos.addScaledVector(k4_r, dt / 6);
-
-      p.vel.addScaledVector(k1_v, dt / 6);
-      p.vel.addScaledVector(k2_v, dt / 3);
-      p.vel.addScaledVector(k3_v, dt / 3);
-      p.vel.addScaledVector(k4_v, dt / 6);
-
-      // Guiding center approximation: r_gc = r + (m / (q * B^2)) * (v x B)
-      const Bnow = getBField(p.pos);
-      const B2 = Math.max(1e-4, Bnow.lengthSq());
-      const larmorVec = new THREE.Vector3().crossVectors(p.vel, Bnow).multiplyScalar(1 / (qOverM * B2));
-      const gcPos = p.pos.clone().add(larmorVec);
-
-      p.mesh.position.copy(p.pos);
-      p.trail.push(p.pos.clone());
-      p.gcTrail.push(gcPos);
-      if (p.trail.length > MAX_TRAIL) {
-        p.trail.shift();
-        p.gcTrail.shift();
+        p.pos.addScaledVector(k1r, dt / 6).addScaledVector(k2r, dt / 3).addScaledVector(k3r, dt / 3).addScaledVector(k4r, dt / 6);
+        p.vel.addScaledVector(k1v, dt / 6).addScaledVector(k2v, dt / 3).addScaledVector(k3v, dt / 3).addScaledVector(k4v, dt / 6);
       }
-
-      const arr = p.line.geometry.attributes.position.array;
-      const gcArr = p.gcLine.geometry.attributes.position.array;
-      for (let i = 0; i < p.trail.length; i++) {
-        arr[i * 3] = p.trail[i].x;
-        arr[i * 3 + 1] = p.trail[i].y;
-        arr[i * 3 + 2] = p.trail[i].z;
-        gcArr[i * 3] = p.gcTrail[i].x;
-        gcArr[i * 3 + 1] = p.gcTrail[i].y;
-        gcArr[i * 3 + 2] = p.gcTrail[i].z;
-      }
-      p.line.geometry.attributes.position.needsUpdate = true;
-      p.line.geometry.setDrawRange(0, p.trail.length);
-      p.gcLine.geometry.attributes.position.needsUpdate = true;
-      p.gcLine.geometry.setDrawRange(0, p.gcTrail.length);
 
       // First-wall boundary check
-      if (geomType === "tokamak") {
+      if (mode === "tokamak") {
         const R = Math.hypot(p.pos.x, p.pos.z);
-        const minorR = Math.hypot(R - R0, p.pos.y);
-        if (minorR >= MINOR_A) {
+        const Z = p.pos.y;
+        if (!isInsideLimiter(R, Z, eq.rlim, eq.zlim)) {
           p.confined = false;
-          p.statusLabel = "LOST TO FIRST WALL";
-          addStrikeMarker(p.pos);
-        }
-      } else if (geomType === "mirror") {
-        if (Math.abs(p.pos.z) >= MIRROR_HALF_L) {
-          p.confined = false;
-          p.statusLabel = "ESCAPED VIA LOSS CONE";
-          addStrikeMarker(p.pos);
+          recordStrike(p);
         }
       } else {
-        if (Math.abs(p.pos.y) > 2.2) p.pos.y = -2.2;
+        if (Math.abs(p.pos.z) >= MIRROR_HALF_L || Math.hypot(p.pos.x, p.pos.y) >= MIRROR_R) {
+          p.confined = false;
+          recordStrike(p);
+        }
       }
+    }
+
+    function syncVisualTrails() {
+      particles.forEach((p, idx) => {
+        p.mesh.position.copy(p.pos);
+        if (!p.confined) return;
+        // Record trail every frame (decimated from substeps for long crisp orbits)
+        p.trail.push(p.pos.clone());
+        if (p.trail.length > MAX_TRAIL) p.trail.shift();
+
+        if (idx === 0 || ensembleCount <= 24) {
+          const arr = p.line.geometry.attributes.position.array;
+          for (let i = 0; i < p.trail.length; i++) {
+            arr[i * 3] = p.trail[i].x;
+            arr[i * 3 + 1] = p.trail[i].y;
+            arr[i * 3 + 2] = p.trail[i].z;
+          }
+          p.line.geometry.attributes.position.needsUpdate = true;
+          p.line.geometry.setDrawRange(0, p.trail.length);
+        }
+      });
     }
 
     function updateTelemetry() {
       const sp = SPECIES[speciesKey];
-      const vPhys = 3.1e5 * Math.sqrt(energyKeV / (sp.massRatio === 0.08 ? 0.00054 : sp.massRatio));
-      const pitchRad = (pitchDeg * Math.PI) / 180;
-      const vPerpPhys = vPhys * Math.sin(pitchRad);
-      const qPhys = Math.abs(sp.qSign) * 1.602e-19;
-      const mPhys = (sp.massRatio === 0.08 ? 9.11e-31 : sp.massRatio * 1.672e-27);
-      const rLarmorCm = ((mPhys * vPerpPhys) / (qPhys * B0)) * 100;
-      const gyroMHz = (qPhys * B0) / (2 * Math.PI * mPhys * 1e6);
+      const mat = WALL_MATERIALS[wallKey];
+      const bRef = mode === "tokamak" ? eq.bcentr : B0;
+      const vPhys = Math.sqrt((2 * energyKeV * 1000 * E_CHARGE) / sp.m);
+      const vPerp = vPhys * Math.sin((pitchDeg * Math.PI) / 180);
+      const omegaC = (sp.q * bRef) / sp.m;
+      const rL_cm = (vPerp / omegaC) * 100;
+      const fGyroMHz = omegaC / (2 * Math.PI * 1e6);
 
-      document.getElementById("metricLarmor").textContent = `${rLarmorCm.toFixed(2)} cm`;
-      document.getElementById("metricGyro").textContent = `f_c: ${gyroMHz.toFixed(1)} MHz`;
-      document.getElementById("metricStrikes").textContent = wallStrikes;
+      document.getElementById("metricLarmor").textContent = `${rL_cm.toFixed(2)} cm`;
+      document.getElementById("metricGyro").textContent = `f_c: ${fGyroMHz.toFixed(1)} MHz`;
+
+      const vExB_kms = (Math.abs(radialEr_kVm) * 1000) / Math.max(0.1, bRef) / 1000;
+      document.getElementById("metricExB").textContent = `${vExB_kms.toFixed(1)} km/s`;
+
+      const confinedCount = particles.filter((p) => p.confined).length;
+      const lostCount = particles.length - confinedCount;
+      const lossPct = particles.length > 0 ? (lostCount / particles.length) * 100 : 0;
+      document.getElementById("metricStrikes").textContent = `${lostCount} / ${particles.length}`;
+      document.getElementById("metricLossPct").textContent = `Loss fraction: ${lossPct.toFixed(1)}%`;
 
       const lead = particles[0];
       if (lead) {
-        const relErr = Math.abs(lead.vel.length() - lead.v0) / Math.max(1e-6, lead.v0);
-        document.getElementById("metricEnergyErr").textContent = `${(relErr * 100).toFixed(3)}%`;
+        const keRelErr = Math.abs(lead.vel.lengthSq() - lead.v0 * lead.v0) / Math.max(1e-12, lead.v0 * lead.v0);
+        document.getElementById("metricEnergyErr").textContent = `${(keRelErr * 100).toFixed(4)}%`;
+        document.getElementById("metricPusherSub").textContent = radialEr_kVm !== 0
+          ? "Er != 0 (E-work active)"
+          : (integrator === "boris" ? "Boris volume-preserving" : "RK4 non-symplectic");
 
         const banner = document.getElementById("statusBanner");
         const badge = document.getElementById("statusBadge");
         if (!lead.confined) {
           banner.style.borderLeftColor = "var(--lost)";
           badge.style.color = "var(--lost)";
-          badge.textContent = lead.statusLabel;
-        } else if (geomType === "tokamak" && twistParam >= 9.8) {
+          badge.textContent = mode === "mirror" ? "ESCAPED VIA LOSS CONE" : "LOST TO FIRST WALL";
+        } else if (mode === "tokamak" && !customGeqdskLoaded && twistParam >= 11.8) {
           banner.style.borderLeftColor = "var(--trapped)";
           badge.style.color = "var(--trapped)";
           badge.textContent = "UNCOMPENSATED ∇B DRIFTING";
-        } else if (geomType === "tokamak" && pitchDeg >= 62) {
+        } else if (mode === "tokamak" && pitchDeg >= 58) {
           banner.style.borderLeftColor = "var(--trapped)";
           badge.style.color = "var(--trapped)";
           badge.textContent = "CONFINED — TRAPPED BANANA ORBIT";
@@ -694,121 +1229,177 @@
           badge.style.color = "var(--confined)";
           badge.textContent = "CONFINED — PASSING / BOUNCE ORBIT";
         }
-        document.getElementById("statusMeta").textContent = `RK4 Steps: ${stepCount.toLocaleString()} | Wall Strikes: ${wallStrikes}`;
+        document.getElementById("statusMeta").textContent = `Steps: ${stepCount.toLocaleString()} | Confined: ${confinedCount}/${particles.length} (${(100 - lossPct).toFixed(0)}%)`;
       }
 
-      if (geomType === "mirror") {
-        const lossConeDeg = (Math.asin(1 / Math.sqrt(twistParam)) * 180) / Math.PI;
-        document.getElementById("metricThirdLabel").textContent = "Mirror Loss Cone";
-        document.getElementById("metricThirdVal").textContent = `${lossConeDeg.toFixed(1)}°`;
-        document.getElementById("metricThirdSub").textContent = pitchDeg > lossConeDeg ? "Pitch > θc (Trapped)" : "Pitch < θc (Escapes)";
+      // IAEA PWI Sputtering & Heat-Flux Proxy
+      const pwi = document.getElementById("pwiCard");
+      if (strikes.length === 0) {
+        pwi.innerHTML = `<strong>IAEA Wall PWI (${mat.name}):</strong> 0 wall strikes. First-wall erosion and localized heat load remain negligible.`;
       } else {
-        document.getElementById("metricThirdLabel").textContent = "Safety Factor (q)";
-        document.getElementById("metricThirdVal").textContent = twistParam >= 9.8 ? "∞ (No Bθ)" : `q = ${twistParam.toFixed(1)}`;
-        document.getElementById("metricThirdSub").textContent = twistParam >= 9.8 ? "Vertical drift active" : "Helical transform";
+        const avgE = strikes.reduce((a, s) => a + s.E_keV, 0) / strikes.length;
+        const avgY = strikes.reduce((a, s) => a + s.yield, 0) / strikes.length;
+        // Scale to 20 MW fusion alpha heating distributed over a 2 m² strike zone scaled by loss fraction
+        const heatLoadMWm2 = (lossPct / 100) * 12.5;
+        pwi.innerHTML = `<strong>IAEA Wall PWI (${mat.name}):</strong> ${strikes.length} strikes | Mean E: <b>${avgE.toFixed(0)} keV</b> | Bohdansky Yield: <b>${avgY.toExponential(2)} atoms/ion</b> | Est. Wall Load: <b>${heatLoadMWm2.toFixed(2)} MW/m²</b>`;
       }
+
+      document.getElementById("hudSolver").innerHTML =
+        `<strong>Solver:</strong> ${integrator === "boris" ? "Boris Pusher" : "RK4"} (&omega;c&Delta;t=${omegaDt.toFixed(2)}) | Exact SI Units | &nabla;&middot;B = 0`;
+      document.getElementById("hudTime").innerHTML = `<strong>Simulated Time:</strong> ${(simTimeSec * 1e6).toFixed(2)} &mu;s`;
     }
 
-    // Presets
+    // ---------------------------------------------------------
+    // 8. Presets & UI Event Wiring
+    // ---------------------------------------------------------
+    function syncLabels() {
+      document.getElementById("b0Label").textContent = `${B0.toFixed(1)} T`;
+      document.getElementById("twistName").textContent = mode === "mirror" ? "Mirror Ratio (Rm)" : "Safety Factor (q95)";
+      document.getElementById("twistLabel").textContent = mode === "mirror"
+        ? `Rm = ${twistParam.toFixed(1)}`
+        : (twistParam >= 11.8 ? "Off (∞)" : `q = ${twistParam.toFixed(1)}`);
+      document.getElementById("pitchLabel").textContent = `${pitchDeg}°`;
+      document.getElementById("energyLabel").textContent = `${energyKeV} keV`;
+      document.getElementById("erLabel").textContent = `${radialEr_kVm} kV/m`;
+      document.getElementById("dtLabel").textContent = `${omegaDt.toFixed(2)} rad`;
+    }
+
     function applyPreset(name) {
       document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-      if (name === "banana") {
-        document.getElementById("presetBanana").classList.add("active");
-        geomType = "tokamak";
-        B0 = 3.8;
-        twistParam = 2.4;
-        pitchDeg = 68;
-        energyKeV = 60;
-        camera.position.set(0, 5.2, 6.8);
+      customGeqdskLoaded = false;
+
+      if (name === "sparc") {
+        document.getElementById("presetSparc").classList.add("active");
+        mode = "tokamak"; B0 = 12.2; twistParam = 3.4; speciesKey = "alpha"; energyKeV = 3500; pitchDeg = 66; radialEr_kVm = 0;
+        eq = buildAnalyticEquilibrium("MIT SPARC", 1.85, 0.57, 1.97, 0.54, B0, twistParam);
+        document.getElementById("eqSourceLabel").textContent = "EFIT Grid: MIT SPARC Solov'ev";
+      } else if (name === "iter") {
+        document.getElementById("presetIter").classList.add("active");
+        mode = "tokamak"; B0 = 5.3; twistParam = 3.0; speciesKey = "alpha"; energyKeV = 3500; pitchDeg = 62; radialEr_kVm = 0;
+        eq = buildAnalyticEquilibrium("ITER Baseline", 6.20, 2.00, 1.70, 0.33, B0, twistParam);
+        document.getElementById("eqSourceLabel").textContent = "EFIT Grid: ITER Solov'ev";
       } else if (name === "drift") {
         document.getElementById("presetDrift").classList.add("active");
-        geomType = "tokamak";
-        B0 = 3.5;
-        twistParam = 10.0; // Poloidal field turned off -> pure vertical grad-B drift into wall
-        pitchDeg = 75;
-        energyKeV = 90;
-        camera.position.set(0, 4.5, 7.2);
+        mode = "tokamak"; B0 = 4.0; twistParam = 12.0; speciesKey = "alpha"; energyKeV = 3500; pitchDeg = 74; radialEr_kVm = 0;
+        eq = buildAnalyticEquilibrium("Uncompensated ∇B Tokamak", 3.0, 1.0, 1.2, 0.2, B0, twistParam);
+        document.getElementById("eqSourceLabel").textContent = "EFIT Grid: Zero Poloidal B (q→∞)";
       } else if (name === "mirror") {
         document.getElementById("presetMirror").classList.add("active");
-        geomType = "mirror";
-        B0 = 3.0;
-        twistParam = 3.2; // Loss cone = 34 deg
-        pitchDeg = 24;    // Inside loss cone -> escapes end coil
-        energyKeV = 50;
-        camera.position.set(6.2, 2.8, 5.4);
+        mode = "mirror"; B0 = 3.5; twistParam = 3.2; speciesKey = "deuteron"; energyKeV = 400; pitchDeg = 46; radialEr_kVm = 0;
+        document.getElementById("eqSourceLabel").textContent = "Analytical Magnetic Mirror";
       }
-      document.getElementById("geometrySelect").value = geomType;
+
+      document.getElementById("speciesSelect").value = speciesKey;
       document.getElementById("b0Slider").value = B0;
       document.getElementById("twistSlider").value = twistParam;
       document.getElementById("pitchSlider").value = pitchDeg;
       document.getElementById("energySlider").value = energyKeV;
+      document.getElementById("erSlider").value = radialEr_kVm;
       syncLabels();
-      buildGeometryVisuals();
+      build3DMachine();
+      renderPoloidalBackground();
       createParticles();
     }
 
-    function syncLabels() {
-      document.getElementById("b0Label").textContent = `${B0.toFixed(1)} T`;
-      document.getElementById("twistLabel").textContent = geomType === "mirror"
-        ? `Rm = ${twistParam.toFixed(1)}`
-        : (twistParam >= 9.8 ? "Off (∞)" : `q = ${twistParam.toFixed(1)}`);
-      document.getElementById("pitchLabel").textContent = `${pitchDeg}°`;
-      document.getElementById("energyLabel").textContent = `${energyKeV} keV`;
+    function rebuildCurrentSolovev() {
+      if (mode !== "tokamak" || customGeqdskLoaded) return;
+      eq = buildAnalyticEquilibrium(eq.name, eq.rcentr, eq.a, eq.kappa, eq.delta, B0, twistParam);
+      renderPoloidalBackground();
     }
 
-    // Bindings
-    document.getElementById("presetBanana").addEventListener("click", () => applyPreset("banana"));
+    function handleGeqdskFile(file) {
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const parsed = parseGeqdsk(evt.target.result, file.name);
+          eq = parsed;
+          mode = "tokamak";
+          customGeqdskLoaded = true;
+          B0 = parsed.bcentr;
+          document.getElementById("b0Slider").value = Math.min(15, Math.max(1.5, B0));
+          document.getElementById("eqSourceLabel").textContent = `G-EQDSK: ${file.name} (${parsed.nw}x${parsed.nh})`;
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          syncLabels();
+          build3DMachine();
+          renderPoloidalBackground();
+          createParticles();
+        } catch (err) {
+          alert(`G-EQDSK Parse Error: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Event Listeners
+    document.getElementById("presetSparc").addEventListener("click", () => applyPreset("sparc"));
+    document.getElementById("presetIter").addEventListener("click", () => applyPreset("iter"));
     document.getElementById("presetDrift").addEventListener("click", () => applyPreset("drift"));
     document.getElementById("presetMirror").addEventListener("click", () => applyPreset("mirror"));
 
-    document.getElementById("geometrySelect").addEventListener("change", (e) => {
-      geomType = e.target.value;
-      syncLabels();
-      buildGeometryVisuals();
-      createParticles();
+    document.getElementById("uploadGeqdskBtn").addEventListener("click", () => document.getElementById("geqdskInput").click());
+    document.getElementById("geqdskInput").addEventListener("change", (e) => {
+      if (e.target.files[0]) handleGeqdskFile(e.target.files[0]);
     });
-    document.getElementById("speciesSelect").addEventListener("change", (e) => {
-      speciesKey = e.target.value;
-      createParticles();
+
+    document.getElementById("downloadGeqdskBtn").addEventListener("click", () => {
+      const sampleEq = eq || buildAnalyticEquilibrium("MIT SPARC", 1.85, 0.57, 1.97, 0.54, 12.2, 3.4);
+      const txt = exportSampleGeqdsk(sampleEq);
+      const blob = new Blob([txt], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sparc_solovev_sample.geqdsk";
+      a.click();
+      URL.revokeObjectURL(url);
     });
+
+    const dropZone = document.getElementById("dropZone");
+    ["dragenter", "dragover"].forEach((ev) => {
+      window.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      window.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove("dragover"); });
+    });
+    window.addEventListener("drop", (e) => {
+      if (e.dataTransfer && e.dataTransfer.files[0]) handleGeqdskFile(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById("integratorSelect").addEventListener("change", (e) => { integrator = e.target.value; createParticles(); });
+    document.getElementById("speciesSelect").addEventListener("change", (e) => { speciesKey = e.target.value; createParticles(); });
+    document.getElementById("wallSelect").addEventListener("change", (e) => { wallKey = e.target.value; updateTelemetry(); });
+    document.getElementById("ensembleSelect").addEventListener("change", (e) => { ensembleCount = parseInt(e.target.value, 10); createParticles(); });
+
     document.getElementById("b0Slider").addEventListener("input", (e) => {
       B0 = parseFloat(e.target.value);
       syncLabels();
+      rebuildCurrentSolovev();
       updateTelemetry();
     });
     document.getElementById("twistSlider").addEventListener("input", (e) => {
       twistParam = parseFloat(e.target.value);
       syncLabels();
-      buildGeometryVisuals();
+      rebuildCurrentSolovev();
+      if (mode === "mirror") build3DMachine();
       updateTelemetry();
     });
-    document.getElementById("pitchSlider").addEventListener("input", (e) => {
-      pitchDeg = parseInt(e.target.value, 10);
-      syncLabels();
-      createParticles();
-    });
-    document.getElementById("energySlider").addEventListener("input", (e) => {
-      energyKeV = parseInt(e.target.value, 10);
-      syncLabels();
-      createParticles();
-    });
+    document.getElementById("pitchSlider").addEventListener("input", (e) => { pitchDeg = parseInt(e.target.value, 10); syncLabels(); createParticles(); });
+    document.getElementById("energySlider").addEventListener("input", (e) => { energyKeV = parseInt(e.target.value, 10); syncLabels(); createParticles(); });
+    document.getElementById("erSlider").addEventListener("input", (e) => { radialEr_kVm = parseInt(e.target.value, 10); syncLabels(); updateTelemetry(); });
+    document.getElementById("dtSlider").addEventListener("input", (e) => { omegaDt = parseFloat(e.target.value); syncLabels(); updateTelemetry(); });
 
     document.getElementById("toggleVessel").addEventListener("change", (e) => { vesselGroup.visible = e.target.checked; });
     document.getElementById("toggleCoils").addEventListener("change", (e) => { coilsGroup.visible = e.target.checked; });
-    document.getElementById("toggleGuiding").addEventListener("change", (e) => {
-      particles.forEach((p, idx) => { p.gcLine.visible = e.target.checked && idx === 0; });
-    });
-    document.getElementById("toggleMulti").addEventListener("change", createParticles);
+    document.getElementById("toggleLcfs").addEventListener("change", (e) => { lcfsGroup.visible = e.target.checked; });
     document.getElementById("resetBtn").addEventListener("click", createParticles);
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const headers = ["step", "x_m", "y_m", "z_m", "vx", "vy", "vz", "speed_norm"];
+      const headers = ["time_us", "R_m", "Z_m", "phi_rad", "E_keV"];
       const csv = [headers.join(","), ...trajectoryLog.map((r) => r.join(","))].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([csv], { type: "text/csv" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `rk4_${geomType}_trajectory.csv`;
+      a.download = `${(eq ? eq.name : "mirror").replace(/\s+/g, "_")}_${integrator}_si.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -819,35 +1410,41 @@
       renderer.setSize(container.clientWidth, container.clientHeight);
     });
 
-    // Animation Loop (6 RK4 substeps per frame for tight symplectic energy preservation)
+    // Main Real-Time SI Animation Loop
     function animate() {
       requestAnimationFrame(animate);
-      const dt = 0.008;
-      for (let s = 0; s < 6; s++) {
-        particles.forEach((p) => rk4Step(p, dt));
-        stepCount++;
-        if (particles[0] && particles[0].confined && stepCount % 10 === 0 && trajectoryLog.length < 1500) {
-          const p0 = particles[0];
-          trajectoryLog.push([
-            stepCount,
-            p0.pos.x.toFixed(4),
-            p0.pos.y.toFixed(4),
-            p0.pos.z.toFixed(4),
-            p0.vel.x.toFixed(4),
-            p0.vel.y.toFixed(4),
-            p0.vel.z.toFixed(4),
-            p0.vel.length().toFixed(5)
-          ]);
+      if (!document.getElementById("togglePause").checked && particles.length > 0) {
+        const sp = SPECIES[speciesKey];
+        const bRef = mode === "tokamak" ? eq.bcentr : B0;
+        const omegaC = (sp.q * bRef) / sp.m;
+        const dt = omegaDt / omegaC;
+
+        const substeps = ensembleCount > 24 ? 12 : 32;
+        for (let s = 0; s < substeps; s++) {
+          for (let i = 0; i < particles.length; i++) {
+            pushParticle(particles[i], dt);
+          }
+          stepCount++;
+          simTimeSec += dt;
         }
+        syncVisualTrails();
+
+        const lead = particles[0];
+        if (lead && lead.confined && trajectoryLog.length < 1500) {
+          const R = Math.hypot(lead.pos.x, lead.pos.z);
+          const phi = Math.atan2(lead.pos.z, lead.pos.x);
+          const ke = (0.5 * sp.m * lead.vel.lengthSq()) / (1000 * E_CHARGE);
+          trajectoryLog.push([(simTimeSec * 1e6).toFixed(4), R.toFixed(4), lead.pos.y.toFixed(4), phi.toFixed(4), ke.toFixed(2)]);
+        }
+
+        drawPoloidalOverlay();
+        if (stepCount % 20 === 0) updateTelemetry();
       }
-      if (stepCount % 18 === 0) updateTelemetry();
       controls.update();
       renderer.render(scene, camera);
     }
 
-    syncLabels();
-    buildGeometryVisuals();
-    createParticles();
+    applyPreset("sparc");
     animate();
   </script>
 </body>
