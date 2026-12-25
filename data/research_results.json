@@ -3,9 +3,9 @@
   "guiding_center_benchmark": {
     "max_dE_rel": 2.6289651008729396e-14,
     "max_dPphi_rel": 0.015175077007647579,
-    "runtime_boris_s": 1.5206,
-    "runtime_gc_s": 0.2397,
-    "speedup_factor": 6.34
+    "runtime_boris_s": 1.5088,
+    "runtime_gc_s": 0.2431,
+    "speedup_factor": 6.21
   },
   "confinement_experiments": {
     "configs_axisym": {
