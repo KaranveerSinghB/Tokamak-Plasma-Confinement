@@ -476,21 +476,22 @@ def make_figures(poincare_clean, poincare_rmp, gc_res, sweep_res, bench_res):
     w = bench_res["omega_dt"]
     axes[0].loglog(w, bench_res["boris_pos_err_m"], "o-", lw=2, label="Boris Pusher (2nd Order)")
     axes[0].loglog(w, bench_res["rk4_pos_err_m"], "s-", lw=2, label="RK4 Integrator (4th Order)")
-    axes[0].set_xlabel("Dimensionless Timestep ωc Δt (rad)")
     axes[0].set_ylabel("Final Position Error vs. DOP853 (m)")
     axes[0].set_title("Trajectory Convergence vs. Reference Solver")
-    axes[0].legend()
 
     axes[1].loglog(w, bench_res["boris_energy_err"], "o-", lw=2, label="Boris |ΔE/E0| (Symplectic)")
     axes[1].loglog(w, bench_res["rk4_energy_err"], "s-", lw=2, label="RK4 |ΔE/E0| (Secular Drift)")
-    axes[1].set_xlabel("Dimensionless Timestep ωc Δt (rad)")
     axes[1].set_ylabel("Relative Kinetic Energy Error |ΔE/E0|")
     axes[1].set_title("Energy Conservation Across Timesteps")
-    axes[1].legend()
+
     for ax in axes:
-    ax.set_xticks(w)
-    ax.set_xticklabels([f"{val:.2f}" for val in w])
-    ax.xaxis.set_minor_formatter(plt.NullFormatter())
+        ax.set_xlabel("Dimensionless Timestep ωc Δt (rad)")
+        ax.set_xticks(w)
+        ax.set_xticklabels([f"{val:.2f}" for val in w])
+        ax.xaxis.set_minor_locator(plt.NullLocator())
+        ax.xaxis.set_minor_formatter(plt.NullFormatter())
+        ax.legend()
+
     fig.tight_layout()
     fig.savefig("figures/fig4_numerical_validation.png", dpi=220)
     plt.close(fig)
