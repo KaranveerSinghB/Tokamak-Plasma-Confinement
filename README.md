@@ -1,46 +1,82 @@
 # 3D Tokamak & Magnetic Mirror Confinement Inspector
 
-**Live Simulator:** (https://karanveersinghb.github.io/Tokamak-Plasma-Confinement/)
+**Live Simulator:** [https://karanveersinghb.github.io/Tokamak-Plasma-Confinement/](https://karanveersinghb.github.io/Tokamak-Plasma-Confinement/)
 
-This is an interactive 3D plasma confinement simulator that traces charged particle trajectories (3.5 MeV fusion alpha particles, deuterium, and tritium ions) in true SI units inside magnetic fusion geometries. It reads standard Fortran **G-EQDSK (`.geqdsk`)** magnetic equilibrium grids, compares **Boris** and **4th-Order Runge-Kutta (RK4)** integrators, projects trajectories onto a live 2D poloidal $(R, Z)$ cross-section, and estimates first-wall physical sputtering when ions escape confinement.
+This repository combines an interactive 3D browser simulator (`index.html`) with a headless Python computational physics engine (`engine/tokamak_research.py`) to study charged-particle confinement in simplified magnetic fusion geometries. Everything runs in true SI units (meters, seconds, Tesla, V/m, kg, and Coulombs), supporting standard Fortran **G-EQDSK (`.geqdsk`)** magnetic equilibrium files, **Boris** vs. **RK4** integrators, **Poincaré field-line tracing**, **Littlejohn guiding-center dynamics**, **3D magnetic perturbations**, and **Bohdansky first-wall sputtering**.
 
-I built this as a computer science undergraduate interested in computational plasma physics and fusion engineering, extending the Lorentz-force and electromagnetism fundamentals I learned during JEE preparation into real toroidal equilibrium grids and numerical particle pushers.
-
----
-
-## Core Physics & Numerical Methods
-
-1. **Lorentz Force in True SI Units:**
-   Particles move according to:
-   $$m \frac{d\mathbf{v}}{dt} = q\left(\mathbf{E} + \mathbf{v} \times \mathbf{B}(\mathbf{r})\right)$$
-   evaluated in meters, seconds, Tesla, V/m, kg, and Coulombs.
-2. **Axisymmetric Tokamak Field Reconstruction:**
-   From a 2D poloidal magnetic flux grid $\psi(R, Z)$ and toroidal flux function $F(\psi) = R B_\phi$, the solver reconstructs the divergence-free 3D magnetic field via bilinear interpolation and finite differences:
-   $$\mathbf{B}(R, \phi, Z) = \frac{1}{R}\left(\nabla\psi \times \hat{\phi}\right) + \frac{F(\psi)}{R}\hat{\phi}$$
-3. **Why Tokamaks Need a Poloidal Twist ($q_{95}$):**
-   Because the toroidal field drops off as $B_\phi \propto 1/R$, ions experience vertical $\nabla B$ and curvature drift. Without a poloidal field ($q \to \infty$), ions drift straight into the top or bottom wall. Adding a finite safety factor $q$ twists the field lines helically so vertical drifts average out over a transit, producing closed passing orbits or D-shaped trapped **banana orbits**.
-4. **Boris Pusher vs. RK4:**
-   Standard RK4 is not volume-preserving in phase space and slowly drifts in kinetic energy at large timesteps ($\omega_c \Delta t$). The **Boris algorithm** splits electric acceleration from magnetic rotation, preserving kinetic energy to machine precision when $E_r = 0$.
-5. **First-Wall Sputtering (Bohdansky Formula):**
-   When an ion crosses the limiter polygon, the simulator records its impact energy and computes physical sputtering yield (atoms/ion) for Tungsten (W), Beryllium (Be), or Graphite (C) using empirical Bohdansky/Eckstein fits.
+I built this as a computer science undergraduate interested in computational plasma physics and fusion engineering, extending the Lorentz-force and electromagnetism fundamentals I learned during JEE preparation into toroidal magnetic equilibria and numerical particle pushers.
 
 ---
 
-## Features & Presets
+## Research Study: Magnetic Configuration & Perturbation Effects
 
-* **Built-In Machine Presets:**
-  * **MIT SPARC:** High-field compact D-shaped equilibrium ($R_0 = 1.85\text{ m}, a = 0.57\text{ m}, B_0 = 12.2\text{ T}, \kappa = 1.97, \delta = 0.54$) with 3.5 MeV fusion alpha particles.
-  * **ITER ($Q=10$):** Baseline reactor dimensions ($R_0 = 6.20\text{ m}, a = 2.00\text{ m}, B_0 = 5.3\text{ T}$).
-  * **$\nabla B$ Wall Loss:** Turns off the poloidal field ($q \to \infty$) to visualize uncompensated vertical drift into the vacuum vessel.
-  * **Magnetic Mirror Bottle:** Axisymmetric converging end coils demonstrating magnetic mirror trapping and loss-cone escape ($\theta_c = \arcsin(1/\sqrt{R_m})$).
-* **Fortran `G-EQDSK` Parser:** Drag and drop any standard `5E16.9` EFIT `.geqdsk` / `.gfile` file onto the browser window to load its $\psi(R, Z)$ grid, LCFS boundary (`rbbbs`, `zbbbs`), and limiter wall (`rlim`, `zlim`), or export a sample `.geqdsk` file to test round-trip parsing.
-* **Live 2D Poloidal $(R, Z)$ Inset:** Displays normalized flux contours $\psi_N$, the dashed LCFS separatrix, the limiter wall, and the particle's banana or passing projection in real time.
-* **CSV Trajectory Export:** Downloads time-stamped $(R, Z, \phi)$ coordinates and kinetic energy telemetry for offline plotting.
+**Research Question:** *How do magnetic configuration changes and field perturbations affect particle confinement in simplified tokamak geometries?*
+
+The Python study (`engine/tokamak_research.py`) evaluates six coupled diagnostics and exports raw outputs to `data/research_results.json` and `figures/`:
+
+1. **Magnetic Field-Line Tracing:** Integrates $\frac{dR}{d\phi} = \frac{R B_R}{B_\phi}$ and $\frac{dZ}{d\phi} = \frac{R B_Z}{B_\phi}$ over 160 toroidal turns to build Poincaré $(R, Z)$ sections at $\phi = 0$.
+2. **Guiding-Center Simulation:** Solves Littlejohn's energy-conserving $\mathbf{B}^* = \mathbf{B} + \frac{m v_\parallel}{q}\nabla \times \hat{\mathbf{b}}$ drift equations with `DOP853` and overlays them directly on full-orbit Boris trajectories.
+3. **Perturbation Modeling:** Introduces divergence-free ($\nabla \cdot \mathbf{B} = 0$) helical resonant magnetic perturbations (RMP modes $m/n = 2/1, 3/1$) and discrete toroidal-field (TF) coil ripple.
+4. **Magnetic Configuration Experiments:** Compares **MIT SPARC** ($+\delta = 0.54$), **Negative Triangularity** ($-\delta = -0.45$), **ITER** ($+\delta = 0.33$), and a **Circular Tokamak** ($\kappa = 1.0$).
+5. **Confinement Time Estimation:** Tracks 200 isotropically initialized 3.5 MeV fusion alpha markers per case to compute total loss fraction, prompt first-orbit loss, loss rate ($\text{s}^{-1}$), and effective confinement time ($\tau_{\text{eff}}$).
+6. **Numerical Benchmarking:** Benchmarks Boris and RK4 position and kinetic-energy errors against SciPy's 8th-order reference solver (`DOP853`) across dimensionless timesteps $\omega_c \Delta t \in [0.05, 0.65]\text{ rad}$.
+
+### Quantitative Results (`data/research_results.json`)
+
+**Axisymmetric Confinement Across Configurations ($N = 200$ 3.5 MeV $\alpha$ markers, 8,000 steps at $\omega_c \Delta t = 0.35$)**
+
+| Configuration | Field $B_0$ | Sim Window ($\mu\text{s}$) | Total Loss | Prompt Loss | Loss Rate ($\text{s}^{-1}$) | Effective $\tau_{\text{eff}}$ ($\mu\text{s}$) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **MIT SPARC ($+\delta = 0.54$)** | 12.2 T | 4.76 | 0.0% | 0.0% | 0.0 | $>4.76$ (no losses) |
+| **ITER Baseline ($+\delta = 0.33$)** | 5.3 T | 10.96 | 0.0% | 0.0% | 0.0 | $>10.96$ (no losses) |
+| **Negative Triangularity ($-\delta = -0.45$)** | 12.2 T | 4.76 | 5.5% | 0.0% | $1.19 \times 10^4$ | 84.13 |
+| **Circular Tokamak ($\kappa = 1.0$)** | 5.0 T | 11.61 | 43.0% | 8.5% | $4.84 \times 10^4$ | 20.66 |
+
+**SPARC Perturbation Sensitivity ($4.76\ \mu\text{s}$ window, $N = 200$ markers)**
+
+| Perturbation Case | Total Loss | Loss Rate ($\text{s}^{-1}$) | Effective $\tau_{\text{eff}}$ ($\mu\text{s}$) |
+| :--- | :---: | :---: | :---: |
+| **Axisymmetric / RMP 1% / TF Ripple 1.5%** | 0.0% | 0.0 | $>4.76$ |
+| **RMP 2.5%** | 0.5% | $1.05 \times 10^3$ | 949.45 |
+| **RMP 2% + TF Ripple 1.5%** | 0.5% | $1.05 \times 10^3$ | 949.45 |
+
+**Guiding-Center & Numerical Validation (MIT SPARC, 3.5 MeV $\alpha$)**
+
+| Validation Metric | Measured Result |
+| :--- | :--- |
+| **Guiding-Center (`DOP853`) vs. Full-Orbit Boris Speedup** | `3.25x` (`0.49 s` vs. `1.59 s` over $16\ \mu\text{s}$) |
+| **Boris Relative Energy Drift ($\vert{}\Delta E / E_0\vert{}$ over $16\ \mu\text{s}$)** | `2.63e-14` |
+| **Boris Canonical Toroidal Momentum Bound ($\vert{}\Delta P_\phi / P_{\phi,0}\vert{}$)** | `1.52%` (bounded half-step leapfrog stagger) |
+| **Fine Step ($\omega_c \Delta t = 0.05\text{ rad}$) vs. `DOP853`** | RK4: `7.72e-6 m` (`|\Delta E/E_0| = 6.35e-6`) vs. Boris: `8.91e-3 m` (`|\Delta E/E_0| = 2.12e-14`) |
+| **Coarse Step ($\omega_c \Delta t = 0.65\text{ rad}$) vs. `DOP853`** | Boris: `0.121 m` (`|\Delta E/E_0| = 3.24e-15`) vs. RK4: `1.50 m` (`|\Delta E/E_0| = 79.1%`) |
+
+### Validation Figures
+
+* **Field-Line Topology:** Nested axisymmetric flux surfaces vs. $(m/n = 2/1, 3/1)$ magnetic islands and edge stochasticity under $\epsilon_{\text{RMP}} = 0.018$.
+  ![Poincaré Topology](figures/fig1_poincare_topology.png)
+
+* **Guiding-Center vs. Full-Orbit Benchmark:** Direct overlay of full-orbit Boris gyration and Littlejohn $\mathbf{B}^*$ guiding-center banana motion inside the SPARC separatrix.
+  ![Guiding-Center Benchmark](figures/fig2_guiding_center_benchmark.png)
+
+* **Configuration & Perturbation Confinement:** Alpha survival curves across shaped and circular tokamaks alongside SPARC RMP/ripple loss sensitivity.
+  ![Confinement Comparison](figures/fig3_config_perturbation_confinement.png)
+
+* **Numerical Validation:** Log-log trajectory convergence against `DOP853` and kinetic energy conservation across timesteps, illustrating why plasma PIC codes use the volume-preserving Boris pusher over RK4.
+  ![Numerical Validation](figures/fig4_numerical_validation.png)
 
 ---
 
-## Model Simplifications & Limitations
+## Interactive Browser Inspector (`index.html`)
 
-* **Collisionless Single-Particle / Test-Particle Limit:** Particles do not interact with each other (no self-consistent Maxwell field solver or Coulomb pitch-angle scattering), so neoclassical bootstrap currents and collisional slowing-down are not modeled.
-* **Static Equilibrium:** The magnetic equilibrium $\psi(R, Z)$ is held fixed in time rather than evolving magnetohydrodynamically (MHD).
-* **Non-Relativistic Kinematics:** Uses classical $m\mathbf{v}$ momentum, which is accurate for 3.5 MeV fusion alphas ($v/c \approx 0.043$) and keV fuel ions, though relativistic corrections would be needed for runaway electrons.
+* **Fortran `G-EQDSK` Parser:** Drag and drop any standard `5E16.9` EFIT `.geqdsk` / `.gfile` file onto the browser window to reconstruct $\mathbf{B}(R, \phi, Z) = \frac{1}{R}(\nabla\psi \times \hat{\phi}) + \frac{F(\psi)}{R}\hat{\phi}$, morph the 3D TF coils and limiter wall, or export a sample `.geqdsk` file for round-trip verification.
+* **Built-In Presets:** One-click switching across **MIT SPARC**, **ITER**, **Uncompensated $\nabla B$ Wall Loss** ($q \to \infty$), and an axisymmetric **Magnetic Mirror Bottle** demonstrating loss-cone escape ($\theta_c = \arcsin(1/\sqrt{R_m})$).
+* **Live 2D Poloidal $(R, Z)$ Inset & Radial $E_r$:** Plots normalized flux contours $\psi_N$, the dashed LCFS separatrix, banana/passing projections, $\mathbf{E} \times \mathbf{B}$ drift, and red wall-impact markers in real time.
+* **IAEA Plasma-Wall Interaction (PWI) Readout:** Computes empirical Bohdansky physical sputtering yields (atoms/ion) for Tungsten (W), Beryllium (Be), or Graphite (C) whenever markers strike the limiter polygon, plus CSV orbit export.
+
+---
+
+## Scope Boundary & Model Simplifications
+
+* **Test-Particle Limit (Not Full MHD or Turbulence):** This codebase models collisionless single-particle dynamics (full-orbit Lorentz and guiding-center drifts) in prescribed static and perturbed magnetic fields. It is distinct from self-consistent magnetohydrodynamic (MHD), Maxwell-Vlasov, or gyrokinetic plasma turbulence simulations; it isolates orbit topology, magnetic island formation, ripple trapping, and prompt alpha-loss scaling so geometric and perturbation effects can be verified directly against analytical invariants.
+* **No Collisional Slowing-Down:** Coulomb pitch-angle scattering, alpha thermalization, and neoclassical bootstrap currents are not modeled.
+* **Non-Relativistic Kinematics:** Uses classical momentum $m\mathbf{v}$, which is accurate for 3.5 MeV fusion alpha particles ($v/c \approx 0.043$) and keV fuel ions, though relativistic equations are required for multi-MeV runaway electrons.
