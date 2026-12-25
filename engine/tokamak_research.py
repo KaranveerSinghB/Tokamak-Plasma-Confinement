@@ -258,11 +258,12 @@ def run_guiding_center_vs_boris(cfg):
     }
 
 
-def run_confinement_ensemble(cfg, eps_rmp=0.0, delta_ripple=0.0, n_particles=200, n_steps=8000, seed=42):
+def run_confinement_ensemble(cfg, eps_rmp=0.0, delta_ripple=0.0, n_particles=200, T_target=20e-6, seed=42):
     rng = np.random.default_rng(seed)
     v0 = np.sqrt(2.0 * ALPHA_E_J / ALPHA_M)
     omega_c = ALPHA_Q * cfg["B0"] / ALPHA_M
     dt = 0.35 / omega_c
+    n_steps = int(round(T_target / dt))
     T_max = n_steps * dt
 
     r_frac = rng.uniform(0.30, 0.88, n_particles)
@@ -486,6 +487,10 @@ def make_figures(poincare_clean, poincare_rmp, gc_res, sweep_res, bench_res):
     axes[1].set_ylabel("Relative Kinetic Energy Error |ΔE/E0|")
     axes[1].set_title("Energy Conservation Across Timesteps")
     axes[1].legend()
+    for ax in axes:
+    ax.set_xticks(w)
+    ax.set_xticklabels([f"{val:.2f}" for val in w])
+    ax.xaxis.set_minor_formatter(plt.NullFormatter())
     fig.tight_layout()
     fig.savefig("figures/fig4_numerical_validation.png", dpi=220)
     plt.close(fig)
